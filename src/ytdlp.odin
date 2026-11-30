@@ -107,13 +107,13 @@ yt_start_add_url :: proc(w: ^Yt_Worker, url: string, folder: string) -> bool {
 	return t != nil
 }
 
-yt_start_download :: proc(w: ^Yt_Worker, v: Video_Item, data_dir: string, auto_play: bool) -> bool {
+yt_start_download :: proc(w: ^Yt_Worker, v: Video_Item, cache_dir: string, auto_play: bool) -> bool {
 	sync.mutex_lock(&w.mutex)
 	if w.status == .Fetching_Meta || w.status == .Downloading {
 		sync.mutex_unlock(&w.mutex)
 		return false
 	}
-	dest_dir := video_folder_dir(data_dir, v.folder, context.allocator)
+	dest_dir := video_folder_dir(cache_dir, v.folder, context.allocator)
 	_ = os.make_directory_all(dest_dir)
 	delete(w.active_id)
 	delete(w.active_url)

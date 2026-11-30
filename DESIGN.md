@@ -203,4 +203,5 @@ Controlled, sharp-edged studio hardware geometry: `4px` (`sm`) on keycaps, folde
 - **Don't** place floating overlays over the lower 25% of the video stage where guitar tabs live.
 - **Don't** dedicate permanent horizontal sidebars in the default 1/3-split view; keep Library as an inward slide-over drawer (`1` / `Ctrl+b`).
 - **Don't** use `ink-dim` darker than `#88857e` on `#1a1d23` or `#0e0f12` grounds.
+- **Don't** hardcode relative `data/` paths in UI copy; display resolved POSIX XDG paths (`~/.config/tabmaster-2000`, `~/.cache/tabmaster-2000`).
 - **Don't** omit keyboard shortcut badges on primary actions or allow mouse-only workflows.

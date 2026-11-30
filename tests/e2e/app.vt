@@ -48,6 +48,16 @@ test "1/3 split playback, compact controls, bookmarks under video, breath banner
   wait 3
   expect-text "Section 3"
 
+  # Change speed while in Player pane and save onto active bookmark with 's'
+  type "["
+  expect-text "0.90x"
+  type "s"
+  expect-text "Saved speed 0.90x to 'Section 3'"
+  key backspace
+  expect-text "1.00x"
+  type "s"
+  expect-text "Saved speed 1.00x to 'Section 3'"
+
   # Adjust rest interval
   type "R"
   expect-text "6s"

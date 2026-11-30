@@ -26,7 +26,7 @@ Unlike general-purpose browsers or bloated media players, TabMaster 2000 keeps e
 
 - Native Linux and macOS desktop workstation sitting on a desk or music stand at 2–3 feet viewing distance while the user holds a guitar.
 - Keyboard-first flow: no mouse reach required to browse videos, download, scrub, slow down, mark A-B bounds, save bookmarks, cycle loops, or check context-aware shortcuts (`F1`).
-- Offline-friendly once downloaded: videos live under `data/videos/<folder>/<id>.mp4` (git-ignored), while `data/library.json` stays clean and diffable.
+- Offline-friendly once downloaded: library metadata lives at `~/.config/tabmaster-2000/library.json` (`$XDG_CONFIG_HOME/tabmaster-2000`, git-friendly), while downloaded video binaries cache under `~/.cache/tabmaster-2000/videos/<folder>/<id>.mp4` (`$XDG_CACHE_HOME/tabmaster-2000`, never committed to git).
 
 ## Capabilities and Constraints
 
@@ -45,7 +45,7 @@ Unlike general-purpose browsers or bloated media players, TabMaster 2000 keeps e
 ## Evidence on Hand
 
 - Reference test video provided by user: `https://www.youtube.com/watch?v=-lYZ1sqtD-Q` ("Undone (The Sweater Song) Weezer Сover / Guitar Tab / Lesson / Tutorial", Egor5287 Archive, 212s).
-- Seeded in `data/library.json` with starter practice bookmarks.
+- Sample starter library in `examples/library.json`.
 
 ## Product Principles
 

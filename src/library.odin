@@ -166,14 +166,58 @@ sanitize_folder :: proc(raw: string, allocator := context.allocator) -> string {
 	return strings.clone(out, allocator)
 }
 
-video_folder_dir :: proc(data_dir: string, folder: string, allocator := context.temp_allocator) -> string {
-	f := sanitize_folder(folder, context.temp_allocator)
-	p, _ := filepath.join({data_dir, "videos", f}, allocator)
+resolve_xdg_config_dir :: proc(xdg_config_home, home: string, allocator := context.allocator) -> string {
+	if xdg_config_home != "" {
+		p, _ := filepath.join({xdg_config_home, "tabmaster-2000"}, allocator)
+		return p
+	}
+	if home != "" {
+		p, _ := filepath.join({home, ".config", "tabmaster-2000"}, allocator)
+		return p
+	}
+	p, _ := filepath.join({".config", "tabmaster-2000"}, allocator)
 	return p
 }
 
-video_file_path :: proc(data_dir: string, v: Video_Item, allocator := context.temp_allocator) -> (path: string, exists: bool) {
-	dir := video_folder_dir(data_dir, v.folder, context.temp_allocator)
+resolve_xdg_cache_dir :: proc(xdg_cache_home, home: string, allocator := context.allocator) -> string {
+	if xdg_cache_home != "" {
+		p, _ := filepath.join({xdg_cache_home, "tabmaster-2000"}, allocator)
+		return p
+	}
+	if home != "" {
+		p, _ := filepath.join({home, ".cache", "tabmaster-2000"}, allocator)
+		return p
+	}
+	p, _ := filepath.join({".cache", "tabmaster-2000"}, allocator)
+	return p
+}
+
+default_config_dir :: proc(allocator := context.allocator) -> string {
+	if override := os.get_env("TABMASTER_CONFIG_DIR", context.temp_allocator); override != "" {
+		return strings.clone(override, allocator)
+	}
+	xdg := os.get_env("XDG_CONFIG_HOME", context.temp_allocator)
+	home := os.get_env("HOME", context.temp_allocator)
+	return resolve_xdg_config_dir(xdg, home, allocator)
+}
+
+default_cache_dir :: proc(allocator := context.allocator) -> string {
+	if override := os.get_env("TABMASTER_CACHE_DIR", context.temp_allocator); override != "" {
+		return strings.clone(override, allocator)
+	}
+	xdg := os.get_env("XDG_CACHE_HOME", context.temp_allocator)
+	home := os.get_env("HOME", context.temp_allocator)
+	return resolve_xdg_cache_dir(xdg, home, allocator)
+}
+
+video_folder_dir :: proc(cache_dir: string, folder: string, allocator := context.temp_allocator) -> string {
+	f := sanitize_folder(folder, context.temp_allocator)
+	p, _ := filepath.join({cache_dir, "videos", f}, allocator)
+	return p
+}
+
+video_file_path :: proc(cache_dir: string, v: Video_Item, allocator := context.temp_allocator) -> (path: string, exists: bool) {
+	dir := video_folder_dir(cache_dir, v.folder, context.temp_allocator)
 	exts := [?]string{".mp4", ".mkv", ".webm", ".m4v"}
 	for ext in exts {
 		cand, _ := filepath.join({dir, strings.concatenate({v.id, ext}, context.temp_allocator)}, context.temp_allocator)

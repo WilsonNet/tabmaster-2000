@@ -24,7 +24,8 @@ Modal :: enum {
 }
 
 App_State :: struct {
-	data_dir:         string,
+	config_dir:       string,
+	cache_dir:        string,
 	lib_path:         string,
 	lib:              Library,
 	player:           Player,
@@ -205,7 +206,7 @@ set_active_video :: proc(idx: int, auto_download := false) {
 	loop_clear(&s.player.loop)
 	s.player.loop.rest_interval_sec = clamp(s.lib.default_loop_interval_sec, 0.0, 30.0)
 
-	fpath, exists := video_file_path(s.data_dir, v^, context.temp_allocator)
+	fpath, exists := video_file_path(s.cache_dir, v^, context.temp_allocator)
 	if exists {
 		spd := v.last_speed >= 0.25 && v.last_speed <= 2.0 ? v.last_speed : 1.0
 		player_load_file(&s.player, fpath, v.last_pos_sec, spd)
@@ -213,7 +214,7 @@ set_active_video :: proc(idx: int, auto_download := false) {
 	} else {
 		player_stop(&s.player)
 		if auto_download {
-			if yt_start_download(&s.yt, v^, s.data_dir, auto_play = true) {
+			if yt_start_download(&s.yt, v^, s.cache_dir, auto_play = true) {
 				set_toast(fmt.tprintf("Downloading %s via yt-dlp...", v.id))
 			} else {
 				set_toast("Download already in progress", true)
@@ -236,14 +237,14 @@ download_selected_video :: proc(auto_play := true) {
 	v := &s.lib.videos[idx]
 	delete(s.playing_vid_id)
 	s.playing_vid_id = strings.clone(v.id)
-	fpath, exists := video_file_path(s.data_dir, v^, context.temp_allocator)
+	fpath, exists := video_file_path(s.cache_dir, v^, context.temp_allocator)
 	if exists {
 		spd := v.last_speed >= 0.25 && v.last_speed <= 2.0 ? v.last_speed : 1.0
 		player_load_file(&s.player, fpath, v.last_pos_sec, spd)
 		set_toast(fmt.tprintf("Playing local file %s", v.id))
 		return
 	}
-	if yt_start_download(&s.yt, v^, s.data_dir, auto_play = auto_play) {
+	if yt_start_download(&s.yt, v^, s.cache_dir, auto_play = auto_play) {
 		set_toast(fmt.tprintf("Downloading %s via yt-dlp...", v.id))
 	} else {
 		set_toast("A yt-dlp job is already running", true)

@@ -1,0 +1,29 @@
+# Practice Workflow & Split-Screen Layout
+
+TabMaster 2000 is tuned for practicing an instrument while sitting next to an editor or terminal (for example, docked in a **1/3 monitor split** at `540x900` beside Claude Code).
+
+---
+
+## Layout Modes
+
+1. **Compact 1/3 Split (`< 960px`, default `540x900`):**
+   - Full-width `16:9` Video Stage on top
+   - Docked **Breath Countdown Banner** (only visible during rest so bottom guitar tabs stay unobstructed)
+   - **Practice Loop Ruler** (clickable bookmark spans, A-B bracket, playhead, coral rest drain bar)
+   - **2-Row Transport Deck** (Playback + Loop on Row 1; Speed + Rest on Row 2)
+   - **Bookmarks List** directly below the controls (press `B` to hide and expand the video stage)
+   - **Inward Library Drawer** (`1` or `Ctrl+b`) slides over the left edge only when picking/adding videos
+2. **Wide Desktop (`>= 960px`):**
+   - Full-height `flex-1` Video Stage + single-row Transport Deck on the left
+   - Hideable `336px` Bookmarks sidebar on the right (`B` hides it to give the video 100% width)
+
+---
+
+## Recommended Progressive-Speed Practice Loop
+
+1. **Add & cache a lesson (`a`, `Enter`)**: Open the Library drawer with `1`, add a YouTube URL with `a`, assign a folder (e.g. `weezer`), and press `Enter` to download into `~/.cache/tabmaster-2000/videos/` via `yt-dlp`.
+2. **Find the exact bar (`h`/`l`, `H`/`L`, `,`/`.`)**: Scrub coarsely with `h`/`l` (`±5s`), zero in with `H`/`L` (`±1s`), or step single frames with `,`/`.` to find the exact bar boundary.
+3. **Mark & save a section (`i`, `o`, `b`)**: Set `A` with `i`, `B` with `o`, and save the named bookmark with `b`.
+4. **Slow down & save target speed (`[`, `]`, `s`)**: Drop speed with `[` (e.g. `0.60x`) while keeping musical pitch locked (`audio-pitch-correction=yes`). Once you nail a speed or bump it up with `]`, press **`s`** from anywhere in normal mode to save that new speed directly onto your active bookmark in `~/.config/tabmaster-2000/library.json`.
+5. **Practice with breath rests (`r` / `R`)**: Every time playback reaches `B`, TabMaster 2000 seeks back to `A`, pauses on the opening tab frame for `5s` (adjustable `0–30s` with `r`/`R`), and counts down before starting the next rep—or press `Space` to start early.
+6. **Chain sections (`T`)**: Toggle `Cycle [T]` to walk automatically through every bookmark in the song with each bookmark's saved speed.

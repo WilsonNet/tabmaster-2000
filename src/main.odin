@@ -28,7 +28,7 @@ parse_cli_arg :: proc(flag: string, def := "") -> string {
 	return strings.clone(def)
 }
 
-seed_data_dir :: proc(data_dir, seed_dir: string) {
+seed_dirs :: proc(config_dir, cache_dir, seed_dir: string) {
 	if seed_dir == "" {
 		return
 	}
@@ -38,15 +38,16 @@ seed_data_dir :: proc(data_dir, seed_dir: string) {
 			abs_seed, _ = filepath.join({cwd, seed_dir}, context.temp_allocator)
 		}
 	}
-	_ = os.make_directory_all(data_dir)
-	dst_lib, _ := filepath.join({data_dir, "library.json"}, context.temp_allocator)
+	_ = os.make_directory_all(config_dir)
+	_ = os.make_directory_all(cache_dir)
+	dst_lib, _ := filepath.join({config_dir, "library.json"}, context.temp_allocator)
 	src_lib, _ := filepath.join({abs_seed, "library.json"}, context.temp_allocator)
 	if !os.exists(dst_lib) && os.exists(src_lib) {
 		if bytes, err := os.read_entire_file(src_lib, context.temp_allocator); err == nil {
 			_ = os.write_entire_file(dst_lib, bytes)
 		}
 	}
-	dst_vids, _ := filepath.join({data_dir, "videos"}, context.temp_allocator)
+	dst_vids, _ := filepath.join({cache_dir, "videos"}, context.temp_allocator)
 	src_vids, _ := filepath.join({abs_seed, "videos"}, context.temp_allocator)
 	if !os.exists(dst_vids) && os.exists(src_vids) {
 		_ = os.symlink(src_vids, dst_vids)
@@ -54,11 +55,31 @@ seed_data_dir :: proc(data_dir, seed_dir: string) {
 }
 
 main :: proc() {
-	s.data_dir = parse_cli_arg("--data", "data")
+	data_override := parse_cli_arg("--data", "")
+	defer delete(data_override)
+	cfg_arg := parse_cli_arg("--config-dir", "")
+	cache_arg := parse_cli_arg("--cache-dir", "")
+
+	if cfg_arg != "" {
+		s.config_dir = cfg_arg
+	} else if data_override != "" {
+		s.config_dir = strings.clone(data_override)
+	} else {
+		s.config_dir = default_config_dir()
+	}
+
+	if cache_arg != "" {
+		s.cache_dir = cache_arg
+	} else if data_override != "" {
+		s.cache_dir = strings.clone(data_override)
+	} else {
+		s.cache_dir = default_cache_dir()
+	}
+
 	seed_dir := parse_cli_arg("--seed", "")
-	seed_data_dir(s.data_dir, seed_dir)
+	seed_dirs(s.config_dir, s.cache_dir, seed_dir)
 	delete(seed_dir)
-	s.lib_path, _ = filepath.join({s.data_dir, "library.json"}, context.allocator)
+	s.lib_path, _ = filepath.join({s.config_dir, "library.json"}, context.allocator)
 
 	app.run({
 		config = {
@@ -135,7 +156,8 @@ main :: proc() {
 			save_lib()
 			player_shutdown(&s.player, a)
 			library_destroy(&s.lib)
-			delete(s.data_dir)
+			delete(s.config_dir)
+			delete(s.cache_dir)
 			delete(s.lib_path)
 			delete(s.playing_vid_id)
 			delete(s.folder_filter)

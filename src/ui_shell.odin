@@ -210,7 +210,7 @@ render_video_stage :: proc(a: ^app.App, expand_stage: bool) {
 		if s.player.has_video_frame && s.player.video_img != 0 {
 			ui.image(s.player.video_img, "h-full w-full object-contain")
 		} else if v != nil {
-			fpath, local_exists := video_file_path(s.data_dir, v^, context.temp_allocator)
+			fpath, local_exists := video_file_path(s.cache_dir, v^, context.temp_allocator)
 			dl_st, dl_id, dl_pct, dl_line := yt_snapshot(&s.yt, context.temp_allocator)
 			is_dl := (dl_st == .Downloading || dl_st == .Fetching_Meta) && dl_id == v.id
 
@@ -236,7 +236,7 @@ render_video_stage :: proc(a: ^app.App, expand_stage: bool) {
 					}
 				} else {
 					ui.text("Not cached locally yet. URL + bookmarks stay in library.json.", "text-xs leading-snug text-ink-muted")
-					ui.text(fmt.tprintf("Target: data/videos/%s/%s.mp4", v.folder, v.id), "truncate w-full font-mono text-[11px] text-ink-dim")
+					ui.text(fmt.tprintf("Cache: %s", fpath), "truncate w-full font-mono text-[11px] text-ink-dim")
 					if ui.div("flex items-center gap-2 pt-0.5") {
 						if ui.button("Download & Play [Enter]", "whitespace-nowrap rounded-md bg-accent px-3 py-1.5 font-mono text-xs font-semibold text-shell hover:bg-accent-hi") {
 							download_selected_video(auto_play = true)
@@ -615,7 +615,7 @@ render_library_drawer :: proc() {
 					ui.key(v.id)
 					is_selected := list_pos == s.selected_vid_idx
 					is_playing := v.id == s.playing_vid_id
-					_, local_exists := video_file_path(s.data_dir, v, context.temp_allocator)
+					_, local_exists := video_file_path(s.cache_dir, v, context.temp_allocator)
 					is_dl := (dl_st == .Downloading || dl_st == .Fetching_Meta) && dl_id == v.id
 
 					row_cls := ui.cx(
@@ -669,7 +669,7 @@ render_status_bar :: proc() {
 			if s.library_open {
 				hint = "LIBRARY · j/k · Enter play/dl · f folder · / find · a add"
 			} else if s.pane == .Player {
-				hint = "PLAYER · Spc play · h/l 5s · H/L 1s · ,/. 1f · [/] spd · t loop"
+				hint = "PLAYER · Spc · h/l 5s · H/L 1s · ,/. 1f · [/] spd · s save · t loop"
 			} else {
 				hint = "BOOKMARKS · j/k · Enter loop · e edit · s spd · x del · T cycle · 1 Lib"
 			}

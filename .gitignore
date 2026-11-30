@@ -4,8 +4,6 @@ build/
 *.webm
 *.part
 *.ytdl
-data/videos/
-data/thumbs/
 .impeccable/review/
 .impeccable/mocks/
 .impeccable/questions/

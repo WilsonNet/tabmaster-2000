@@ -145,3 +145,18 @@ test_context_aware_help_shortcuts :: proc(t: ^testing.T) {
 	testing.expect(t, len(bm_docs) > 0, "bookmarks help docs present")
 	testing.expect_value(t, tm.format_time(125.4, true, context.temp_allocator), "02:05.4")
 }
+
+@(test)
+test_xdg_path_resolution :: proc(t: ^testing.T) {
+	c1 := tm.resolve_xdg_config_dir("/custom/cfg", "/home/alice", context.temp_allocator)
+	testing.expect_value(t, c1, "/custom/cfg/tabmaster-2000")
+
+	c2 := tm.resolve_xdg_config_dir("", "/home/alice", context.temp_allocator)
+	testing.expect_value(t, c2, "/home/alice/.config/tabmaster-2000")
+
+	k1 := tm.resolve_xdg_cache_dir("/custom/cache", "/home/alice", context.temp_allocator)
+	testing.expect_value(t, k1, "/custom/cache/tabmaster-2000")
+
+	k2 := tm.resolve_xdg_cache_dir("", "/home/alice", context.temp_allocator)
+	testing.expect_value(t, k2, "/home/alice/.cache/tabmaster-2000")
+}

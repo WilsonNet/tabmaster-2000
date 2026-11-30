@@ -1,6 +1,7 @@
 package tabmaster
 
 import "core:fmt"
+import "core:math"
 import "core:strconv"
 import "core:strings"
 import "core:unicode/utf8"
@@ -41,6 +42,7 @@ SHORTCUT_DOCS := [?]Shortcut_Doc{
 	{keys = "c", desc = "Clear active A-B loop markers", scope = .Player},
 	{keys = "r / R", desc = "Decrease / increase breath rest interval (0-30s)", scope = .Player},
 	{keys = "n / p", desc = "Jump to next / previous bookmark & loop", scope = .Player},
+	{keys = "s", desc = "Save current speed to active bookmark", scope = .Player},
 	{keys = "Up / Dn", desc = "Big seek +30s / -30s", scope = .Player},
 
 	// Bookmarks context
@@ -401,19 +403,21 @@ handle_action_rune :: proc(a: ^app.App, r: rune) -> bool {
 		return true
 	case '[':
 		player_set_speed(&s.player, s.player.speed - 0.10)
+		spd := math.round(s.player.speed * 100.0) / 100.0
 		if v := active_video_ptr(); v != nil {
-			v.last_speed = s.player.speed
+			v.last_speed = spd
 			save_lib()
 		}
-		set_toast(fmt.tprintf("Speed %.2fx", s.player.speed))
+		set_toast(fmt.tprintf("Speed %.2fx", spd))
 		return true
 	case ']':
 		player_set_speed(&s.player, s.player.speed + 0.10)
+		spd := math.round(s.player.speed * 100.0) / 100.0
 		if v := active_video_ptr(); v != nil {
-			v.last_speed = s.player.speed
+			v.last_speed = spd
 			save_lib()
 		}
-		set_toast(fmt.tprintf("Speed %.2fx", s.player.speed))
+		set_toast(fmt.tprintf("Speed %.2fx", spd))
 		return true
 	case '{':
 		player_set_speed(&s.player, s.player.speed * 0.5)
@@ -484,6 +488,26 @@ handle_action_rune :: proc(a: ^app.App, r: rune) -> bool {
 		return true
 	case 'p':
 		step_bookmark(-1)
+		return true
+	case 's':
+		spd := math.round(s.player.speed * 100.0) / 100.0
+		if v := active_video_ptr(); v != nil {
+			v.last_speed = spd
+			if len(v.bookmarks) > 0 {
+				bi := s.player.loop.active_bookmark_idx
+				if bi < 0 || bi >= len(v.bookmarks) {
+					bi = clamp(s.selected_bm_idx, 0, len(v.bookmarks) - 1)
+				}
+				v.bookmarks[bi].speed = spd
+				save_lib()
+				set_toast(fmt.tprintf("Saved speed %.2fx to '%s'", spd, v.bookmarks[bi].label))
+			} else {
+				save_lib()
+				set_toast(fmt.tprintf("Saved speed %.2fx to video", spd))
+			}
+		} else {
+			set_toast("No active video", true)
+		}
 		return true
 	}
 
@@ -565,14 +589,6 @@ handle_action_rune :: proc(a: ^app.App, r: rune) -> bool {
 		case 'e':
 			if len(bms) > 0 {
 				open_save_bookmark_modal(clamp(s.selected_bm_idx, 0, len(bms) - 1))
-			}
-			return true
-		case 's':
-			if v := active_video_ptr(); v != nil && len(v.bookmarks) > 0 {
-				bi := clamp(s.selected_bm_idx, 0, len(v.bookmarks) - 1)
-				v.bookmarks[bi].speed = s.player.speed
-				save_lib()
-				set_toast(fmt.tprintf("Saved speed %.2fx to '%s'", s.player.speed, v.bookmarks[bi].label))
 			}
 			return true
 		case 'x':
