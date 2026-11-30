@@ -1100,6 +1100,45 @@ kbd,
   max-width: 72ch;
 }
 
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-dim);
+}
+
+.breadcrumb a {
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: var(--accent);
+}
+
+.not-found-box {
+  max-width: 640px;
+  margin: 72px auto;
+  padding: 28px;
+  background: var(--shell);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.not-found-box h1 {
+  margin: 0 0 12px;
+  font-size: 2rem;
+}
+
+.not-found-box p {
+  margin: 0 0 20px;
+  color: var(--ink-muted);
+}
+
 .docs-article h1 {
   margin: 0 0 14px;
   font-size: clamp(1.85rem, 3vw, 2.5rem);

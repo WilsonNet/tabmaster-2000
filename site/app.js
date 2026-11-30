@@ -3,7 +3,6 @@
 
   const DUR_SEC = 212;
   const A_SEC = 4;
-  const B_SEC = 24;
 
   const state = {
     posSec: 12.0,
@@ -12,8 +11,7 @@
     restSec: 5,
     loopOn: true,
     cycleAll: false,
-    bookmarksOpen: true,
-    toast: "Looping 'Intro Arpeggio' (0.75x, rest 5s)"
+    toast: "Looping 'Intro Arpeggio' at 0.75x (5s rest)"
   };
 
   function fmtTime(sec) {
@@ -39,7 +37,7 @@
     restEl.textContent = state.restSec + "s";
     if (loopEl) {
       loopEl.textContent = state.loopOn
-        ? (state.cycleAll ? "Cycle [T]" : "Single [T]")
+        ? (state.cycleAll ? "Play All [T]" : "Single [T]")
         : "Loop OFF";
     }
     if (headEl) {
@@ -55,52 +53,52 @@
     switch (action) {
       case "seek-back-5":
         state.posSec = Math.max(0, state.posSec - 5);
-        state.toast = "Seek -5s -> " + fmtTime(state.posSec);
+        state.toast = "Jumped back 5s -> " + fmtTime(state.posSec);
         break;
       case "seek-fwd-5":
         state.posSec = Math.min(DUR_SEC, state.posSec + 5);
-        state.toast = "Seek +5s -> " + fmtTime(state.posSec);
+        state.toast = "Skipped forward 5s -> " + fmtTime(state.posSec);
         break;
       case "seek-back-1":
         state.posSec = Math.max(0, state.posSec - 1);
-        state.toast = "Fine seek -1s -> " + fmtTime(state.posSec);
+        state.toast = "Nudged back 1s -> " + fmtTime(state.posSec);
         break;
       case "seek-fwd-1":
         state.posSec = Math.min(DUR_SEC, state.posSec + 1);
-        state.toast = "Fine seek +1s -> " + fmtTime(state.posSec);
+        state.toast = "Nudged forward 1s -> " + fmtTime(state.posSec);
         break;
       case "frame-step":
         state.posSec = Math.min(DUR_SEC, +(state.posSec + 0.04).toFixed(2));
-        state.toast = "Frame +1 (paused for tab inspection)";
+        state.toast = "Stepped 1 frame forward";
         break;
       case "speed-down":
         state.speed = Math.max(0.25, +(state.speed - 0.1).toFixed(2));
-        state.toast = "Speed " + state.speed.toFixed(2) + "x (pitch-locked)";
+        state.toast = "Tempo " + state.speed.toFixed(2) + "x (concert pitch locked)";
         break;
       case "speed-up":
         state.speed = Math.min(2.0, +(state.speed + 0.1).toFixed(2));
-        state.toast = "Speed " + state.speed.toFixed(2) + "x (pitch-locked)";
+        state.toast = "Tempo " + state.speed.toFixed(2) + "x (concert pitch locked)";
         break;
       case "save-speed":
         state.savedSpeed = state.speed;
-        state.toast = "Saved speed " + state.savedSpeed.toFixed(2) + "x to 'Intro Arpeggio'";
+        state.toast = "Saved " + state.savedSpeed.toFixed(2) + "x tempo to 'Intro Arpeggio'";
         break;
       case "rest-up":
         state.restSec = Math.min(30, state.restSec + 1);
-        state.toast = "Breath rest interval -> " + state.restSec + "s";
+        state.toast = "Rest pause between takes -> " + state.restSec + "s";
         break;
       case "rest-down":
         state.restSec = Math.max(0, state.restSec - 1);
-        state.toast = "Breath rest interval -> " + state.restSec + "s";
+        state.toast = "Rest pause between takes -> " + state.restSec + "s";
         break;
       case "toggle-loop":
         state.cycleAll = !state.cycleAll;
-        state.toast = state.cycleAll ? "Loop mode: Cycle All bookmarks" : "Loop mode: Single section";
+        state.toast = state.cycleAll ? "Loop mode: Play through all sections" : "Loop mode: Repeat single riff";
         break;
       case "jump-loop":
         state.posSec = A_SEC;
         state.loopOn = true;
-        state.toast = "Wrapped A (" + fmtTime(A_SEC) + ") -> Breathe " + state.restSec + "s";
+        state.toast = "Returned to beat 1 (" + fmtTime(A_SEC) + ") -> Rest " + state.restSec + "s";
         break;
       default:
         break;
@@ -174,6 +172,10 @@
 
         img.src = tab.getAttribute("data-src");
         img.alt = tab.getAttribute("data-title");
+        const w = tab.getAttribute("data-w");
+        const h = tab.getAttribute("data-h");
+        if (w) img.setAttribute("width", w);
+        if (h) img.setAttribute("height", h);
         title.textContent = tab.getAttribute("data-title");
         desc.textContent = tab.getAttribute("data-desc");
 
