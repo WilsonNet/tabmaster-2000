@@ -64,6 +64,22 @@ Learning guitar tabs or songs from YouTube inside a web browser is clunky: scrub
 
 ---
 
+## Quick Install (macOS & Linux)
+
+Install the latest prebuilt release binary with one command:
+
+```bash
+curl -fsSL https://wilsonnet.github.io/tabmaster-2000/install.sh | sh
+tabmaster-2000
+```
+
+- **Supported platforms**: macOS (Apple Silicon `arm64` & Intel `x86_64`) and Linux (`x86_64`).
+- **SHA-256 verified**: Downloads from [GitHub Releases](https://github.com/WilsonNet/tabmaster-2000/releases/latest) and verifies `SHA256SUMS.txt` automatically.
+- **Runtime dependencies**: On macOS, installs missing Homebrew packages (`mpv`, `sdl3`, `yt-dlp`, `ffmpeg`) automatically; on Linux, `libSDL3` is bundled and any missing system packages (`libmpv`, `yt-dlp`, `ffmpeg`) are detected with the exact install command.
+- **Optional overrides**: `TABMASTER_VERSION=v0.1.0`, `TABMASTER_INSTALL_DIR=/custom/bin`, `TABMASTER_DATA_DIR=/custom/share`, or `--skip-deps`.
+
+---
+
 ## Prerequisites
 
 - [Odin](https://odin-lang.org/) (`dev-2026-11` or compatible)
@@ -74,7 +90,7 @@ Learning guitar tabs or songs from YouTube inside a web browser is clunky: scrub
 
 ---
 
-## Build & Run
+## Build from Source
 
 ```bash
 ./build.sh

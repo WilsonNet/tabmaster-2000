@@ -5,8 +5,12 @@ import "core:c"
 foreign import libmpv "system:mpv"
 foreign import libc "system:c"
 
-// LC_NUMERIC on Linux glibc = 1
-LC_NUMERIC :: 1
+// LC_NUMERIC is 4 on macOS and 1 on Linux glibc
+when ODIN_OS == .Darwin {
+	LC_NUMERIC :: 4
+} else {
+	LC_NUMERIC :: 1
+}
 
 @(default_calling_convention = "c")
 foreign libc {

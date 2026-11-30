@@ -4,6 +4,19 @@ TabMaster 2000 is tuned for practicing an instrument while sitting next to an ed
 
 ---
 
+## Install
+
+Install the latest prebuilt binary on macOS (Apple Silicon / Intel) or Linux (`x86_64`):
+
+```bash
+curl -fsSL https://wilsonnet.github.io/tabmaster-2000/install.sh | sh
+tabmaster-2000
+```
+
+See the [README](https://github.com/WilsonNet/tabmaster-2000#build-from-source) if you prefer compiling from source.
+
+---
+
 ## Layout Modes
 
 1. **Compact 1/3 Split (`< 960px`, default `540x900`):**

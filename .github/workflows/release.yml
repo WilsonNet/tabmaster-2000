@@ -1,0 +1,195 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.target }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: darwin-arm64
+            runner: macos-latest
+            os: darwin
+          - target: darwin-x86_64
+            runner: macos-15-intel
+            os: darwin
+          - target: linux-x86_64
+            runner: ubuntu-latest
+            os: linux
+
+    steps:
+      - name: Resolve release tag
+        shell: bash
+        run: |
+          tag="${{ inputs.tag || github.ref_name }}"
+          echo "RELEASE_TAG=${tag}" >> "$GITHUB_ENV"
+
+      - name: Checkout tabmaster-2000
+        uses: actions/checkout@v4
+        with:
+          path: tabmaster-2000
+
+      - name: Checkout vinland-ui
+        uses: actions/checkout@v4
+        with:
+          repository: WilsonNet/vinland-ui
+          path: vinland-ui
+
+      - name: Install macOS dependencies
+        if: matrix.os == 'darwin'
+        run: brew install odin sdl3 mpv
+
+      - name: Install Linux system dependencies and SDL3
+        if: matrix.os == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libmpv-dev libgl1-mesa-dri libegl1 libglx-mesa0 \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxfixes-dev libxss-dev \
+            libxkbcommon-dev libwayland-dev wayland-protocols libegl1-mesa-dev libgbm-dev libdrm-dev \
+            libdbus-1-dev libasound2-dev libpulse-dev libpipewire-0.3-dev \
+            cmake ninja-build curl jq pkg-config patchelf
+          if apt-cache show libsdl3-dev >/dev/null 2>&1; then
+            sudo apt-get install -y libsdl3-dev
+          else
+            git clone --depth 1 --branch release-3.4.20 https://github.com/libsdl-org/SDL.git /tmp/sdl3
+            cmake -S /tmp/sdl3 -B /tmp/sdl3/build -G Ninja -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF
+            cmake --build /tmp/sdl3/build
+            sudo cmake --install /tmp/sdl3/build
+            sudo ldconfig
+            rm -rf /tmp/sdl3
+          fi
+
+      - name: Install Odin on Linux
+        if: matrix.os == 'linux'
+        run: |
+          url=$(curl -fsSL https://api.github.com/repos/odin-lang/Odin/releases/latest \
+            | jq -r '.assets[] | select(.name | test("^odin-linux-amd64-.*\\.tar\\.gz$")) | .browser_download_url' | head -n1)
+          mkdir -p /tmp/odin-dl
+          curl -fsSL "$url" | tar -xz -C /tmp/odin-dl
+          odin_bin=$(find /tmp/odin-dl -name odin -type f -perm -111 | head -n1)
+          sudo mv "$(dirname "$odin_bin")" /opt/odin
+          sudo bash -c 'cd /opt/odin/vendor/stb/src && ./build_stb.sh'
+          echo "/opt/odin" >> "$GITHUB_PATH"
+          rm -rf /tmp/odin-dl
+
+      - name: Run Odin unit tests
+        run: |
+          cd tabmaster-2000
+          odin test tests -collection:vinland=../vinland-ui
+
+      - name: Build and package macOS release
+        if: matrix.os == 'darwin'
+        run: |
+          cd tabmaster-2000
+          APP_VERSION="$RELEASE_TAG" ./build.sh release
+          for dep in $(otool -L build/tabmaster-2000 | awk 'NR>1 {print $1}' | grep -E 'libmpv|libSDL3'); do
+            base="$(basename "$dep")"
+            install_name_tool -change "$dep" "@rpath/${base}" build/tabmaster-2000
+          done
+          codesign --force --sign - build/tabmaster-2000
+          otool -L build/tabmaster-2000
+          ./build/tabmaster-2000 --version
+
+          mkdir -p stage/bin dist
+          cp build/tabmaster-2000 stage/bin/tabmaster-2000
+          chmod +x stage/bin/tabmaster-2000
+          cp LICENSE README.md stage/
+          tar -C stage -czf "dist/tabmaster-2000-${{ matrix.target }}.tar.gz" .
+
+      - name: Build and package Linux release
+        if: matrix.os == 'linux'
+        run: |
+          cd tabmaster-2000
+          APP_VERSION="$RELEASE_TAG" ./build.sh release
+          patchelf --set-rpath '$ORIGIN/../lib' build/tabmaster-2000
+
+          mkdir -p stage/bin stage/lib dist
+          cp build/tabmaster-2000 stage/bin/tabmaster-2000
+          chmod +x stage/bin/tabmaster-2000
+
+          sdl3_path="$(ldconfig -p | awk '/libSDL3\.so\.0/{print $NF; exit}')"
+          if [ -z "$sdl3_path" ] && [ -e /usr/local/lib/libSDL3.so.0 ]; then
+            sdl3_path="/usr/local/lib/libSDL3.so.0"
+          fi
+          if [ -z "$sdl3_path" ] && [ -e /usr/lib/x86_64-linux-gnu/libSDL3.so.0 ]; then
+            sdl3_path="/usr/lib/x86_64-linux-gnu/libSDL3.so.0"
+          fi
+          [ -n "$sdl3_path" ] || { echo "libSDL3.so.0 not found" >&2; exit 1; }
+          cp -L "$sdl3_path" stage/lib/libSDL3.so.0
+
+          readelf -d stage/bin/tabmaster-2000 | grep -E 'RPATH|RUNPATH'
+          ldd stage/bin/tabmaster-2000
+          ./stage/bin/tabmaster-2000 --version
+
+          cp LICENSE README.md stage/
+          tar -C stage -czf "dist/tabmaster-2000-${{ matrix.target }}.tar.gz" .
+
+      - name: Upload release tarball
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.target }}
+          path: tabmaster-2000/dist/*.tar.gz
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve release tag
+        shell: bash
+        run: |
+          tag="${{ inputs.tag || github.ref_name }}"
+          echo "RELEASE_TAG=${tag}" >> "$GITHUB_ENV"
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: dist
+
+      - name: Generate SHA-256 checksums
+        run: |
+          cd dist
+          sha256sum tabmaster-2000-*.tar.gz > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          generate_release_notes: true
+          files: dist/*
+          body: |
+            ## One-Line Install (macOS & Linux)
+
+            ```sh
+            curl -fsSL https://wilsonnet.github.io/tabmaster-2000/install.sh | sh
+            ```
+
+            Then launch the app:
+
+            ```sh
+            tabmaster-2000
+            ```
+
+            ### Release Assets
+            - `tabmaster-2000-darwin-arm64.tar.gz` — macOS Apple Silicon (requires Homebrew `mpv`, `sdl3`, `yt-dlp`, `ffmpeg` — installed automatically by `install.sh`)
+            - `tabmaster-2000-darwin-x86_64.tar.gz` — macOS Intel (requires Homebrew `mpv`, `sdl3`, `yt-dlp`, `ffmpeg` — installed automatically by `install.sh`)
+            - `tabmaster-2000-linux-x86_64.tar.gz` — Linux x86_64 (`libSDL3.so.0` bundled; requires system `libmpv2`, `yt-dlp`, `ffmpeg`)
+            - `SHA256SUMS.txt` — SHA-256 checksums verified automatically by `install.sh`

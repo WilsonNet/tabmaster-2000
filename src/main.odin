@@ -13,6 +13,17 @@ import "vinland:vui/fonts"
 import "vinland:vui/icons"
 
 LOGO_PNG :: #load("../assets/logo.png")
+APP_VERSION :: #config(APP_VERSION, "dev")
+
+print_usage :: proc() {
+	fmt.println("Usage: tabmaster-2000 [options]")
+	fmt.println("  --config-dir <dir>  Override $XDG_CONFIG_HOME/tabmaster-2000")
+	fmt.println("  --cache-dir <dir>   Override $XDG_CACHE_HOME/tabmaster-2000")
+	fmt.println("  --data <dir>        Override both config and cache directories")
+	fmt.println("  --seed <dir>        Seed library.json and videos/ if target is empty")
+	fmt.println("  -V, --version       Print version and exit")
+	fmt.println("  -h, --help          Show this help and exit")
+}
 
 parse_cli_arg :: proc(flag: string, def := "") -> string {
 	args := os.args
@@ -55,6 +66,17 @@ seed_dirs :: proc(config_dir, cache_dir, seed_dir: string) {
 }
 
 main :: proc() {
+	for arg in os.args[1:] {
+		if arg == "--version" || arg == "-V" {
+			fmt.printfln("tabmaster-2000 %s", APP_VERSION)
+			return
+		}
+		if arg == "--help" || arg == "-h" {
+			print_usage()
+			return
+		}
+	}
+
 	data_override := parse_cli_arg("--data", "")
 	defer delete(data_override)
 	cfg_arg := parse_cli_arg("--config-dir", "")

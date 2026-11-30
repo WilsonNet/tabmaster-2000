@@ -1027,6 +1027,39 @@ kbd,
   color: var(--ink);
 }
 
+.install-box-foot {
+  padding: 10px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+.install-box-foot code {
+  color: var(--ink);
+}
+
+.install-box-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.install-box-links a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.install-box-links a:hover {
+  text-decoration: underline;
+}
+
 /* Docs Layout (Read Mode) */
 .docs-shell {
   max-width: 1240px;

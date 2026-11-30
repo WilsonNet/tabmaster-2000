@@ -465,6 +465,8 @@ def write_seo_files() -> None:
         f"- Practice Guide: {BASE_URL}/docs/workflow.html\n"
         f"- Keyboard Shortcuts: {BASE_URL}/docs/shortcuts.html\n"
         f"- Song Library & Backups: {BASE_URL}/docs/storage.html\n"
+        f"- One-Line Install: `curl -fsSL {BASE_URL}/install.sh | sh`\n"
+        f"- Releases: https://github.com/WilsonNet/tabmaster-2000/releases/latest\n"
         f"- GitHub Repository: https://github.com/WilsonNet/tabmaster-2000\n\n"
         f"## Core Capabilities\n"
         f"- Pitch-locked slow-down playback from 0.25x to 2.00x speed\n"
@@ -525,6 +527,7 @@ def build() -> None:
     shutil.copy2(SITE_SRC / "templates" / "index.html", OUT / "index.html")
     shutil.copy2(SITE_SRC / "styles.css", OUT / "styles.css")
     shutil.copy2(SITE_SRC / "app.js", OUT / "app.js")
+    shutil.copy2(ROOT / "install.sh", OUT / "install.sh")
     shutil.copytree(SITE_SRC / "fonts", OUT / "fonts")
     shutil.copytree(ASSETS_SRC, OUT / "assets")
     shutil.copytree(DOCS_SRC / "media", OUT / "media")
