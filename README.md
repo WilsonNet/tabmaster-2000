@@ -3,7 +3,40 @@
   <h1>TabMaster 2000</h1>
   <p><strong>Keyboard-driven guitar &amp; music practice workstation for YouTube tab videos.</strong></p>
   <p>Built with <a href="https://odin-lang.org/">Odin</a>, <a href="https://github.com/WilsonNet/vinland-ui">vinland-ui</a>, embedded <code>libmpv</code>, and <code>yt-dlp</code>.</p>
+  <p><strong>Website &amp; Docs:</strong> <a href="https://wilsonnet.github.io/tabmaster-2000/">https://wilsonnet.github.io/tabmaster-2000/</a></p>
+  <p><a href="docs/workflow.md">Workflow Guide</a> · <a href="docs/shortcuts.md">Shortcuts</a> · <a href="docs/storage.md">Storage Layout</a></p>
 </div>
+
+---
+
+## Demo & Screenshots
+
+> Watch the **10-second `540x900` 1/3-split demo clip** ([`docs/media/demo.mp4`](docs/media/demo.mp4)) or explore the live player on the [TabMaster 2000 website](https://wilsonnet.github.io/tabmaster-2000/).
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <a href="docs/media/split-practice.png"><img src="docs/media/split-practice.png" alt="1/3 Monitor Split Practice Mode" width="240" /></a><br/>
+      <strong>1/3 Split Practice</strong><br/>
+      <sub>Video stage + loop ruler + compact controls + bookmarks below</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/media/split-breath.png"><img src="docs/media/split-breath.png" alt="Breath Rest Countdown Banner" width="240" /></a><br/>
+      <strong>Breath Rest Countdown</strong><br/>
+      <sub>Docks below video so opening guitar tabs stay unobstructed</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/media/split-library-drawer.png"><img src="docs/media/split-library-drawer.png" alt="Inward Library Drawer" width="240" /></a><br/>
+      <strong>Inward Library Drawer (<code>1</code>)</strong><br/>
+      <sub>Slides over the left edge only when picking or adding songs</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="docs/media/wide-desktop.png"><img src="docs/media/wide-desktop.png" alt="Wide Desktop 1280x760 Layout" width="760" /></a><br/>
+  <sub><strong>Wide Desktop (<code>&gt;= 960px</code>):</strong> full-height stage + right Bookmarks rail (toggleable with <code>B</code>). See <a href="docs/shortcuts.md">Shortcuts</a> for the context-aware <code>F1</code> overlay (<a href="docs/media/split-help.png">preview</a>).</sub>
+</p>
 
 ---
 
@@ -86,3 +119,9 @@ odin test tests -collection:vinland=../vinland-ui
 tests/e2e/make_test_video.sh
 ../vinland-ui/build/vui-test --out tests/e2e/out tests/e2e/app.vt
 ```
+
+---
+
+## License
+
+Licensed under the [GNU General Public License v3.0 (GPL-3.0)](LICENSE).
