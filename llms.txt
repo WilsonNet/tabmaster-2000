@@ -6,6 +6,8 @@
 - Practice Guide: https://wilsonnet.github.io/tabmaster-2000/docs/workflow.html
 - Keyboard Shortcuts: https://wilsonnet.github.io/tabmaster-2000/docs/shortcuts.html
 - Song Library & Backups: https://wilsonnet.github.io/tabmaster-2000/docs/storage.html
+- One-Line Install: `curl -fsSL https://wilsonnet.github.io/tabmaster-2000/install.sh | sh`
+- Releases: https://github.com/WilsonNet/tabmaster-2000/releases/latest
 - GitHub Repository: https://github.com/WilsonNet/tabmaster-2000
 
 ## Core Capabilities

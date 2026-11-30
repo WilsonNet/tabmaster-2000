@@ -42,7 +42,7 @@
         "description": "Keyboard-driven desktop practice player for guitarists and instrumentalists to slow down YouTube tab videos without pitch shift, loop song sections with breath rest countdowns, and save tempos per section.",
         "screenshot": "https://wilsonnet.github.io/tabmaster-2000/media/split-practice.png",
         "softwareHelp": "https://wilsonnet.github.io/tabmaster-2000/docs/workflow.html",
-        "downloadUrl": "https://github.com/WilsonNet/tabmaster-2000",
+        "downloadUrl": "https://github.com/WilsonNet/tabmaster-2000/releases/latest",
         "featureList": [
           "Pitch-locked slow-down playback from 0.25x to 2.00x",
           "A-B section looping with named bookmarks and per-section saved tempo",
@@ -437,18 +437,20 @@
 
         <div id="get-started" class="install-box">
           <div class="install-box-head">
-            <span>Install &amp; Build from Source (Free, GPL-3.0 · Linux &amp; macOS)</span>
+            <span>Quick Install (macOS &amp; Linux · Free, GPL-3.0)</span>
             <button class="copy-btn" type="button" data-copy-target="install-script">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
               <span class="copy-label">Copy</span>
             </button>
           </div>
-          <pre><code id="install-script"># Requires Odin, SDL3, libmpv-dev, yt-dlp, and ffmpeg installed on your machine
-git clone https://github.com/WilsonNet/vinland-ui
-git clone https://github.com/WilsonNet/tabmaster-2000
-cd tabmaster-2000
-./build.sh
-./build/tabmaster-2000</code></pre>
+          <pre><code id="install-script">curl -fsSL https://wilsonnet.github.io/tabmaster-2000/install.sh | sh</code></pre>
+          <div class="install-box-foot">
+            <span>Then run <code>tabmaster-2000</code> · Verifies SHA-256 · Works on macOS (Apple Silicon &amp; Intel) and Linux (x86_64)</span>
+            <span class="install-box-links">
+              <a href="https://github.com/WilsonNet/tabmaster-2000/releases/latest">Releases</a>
+              <a href="https://github.com/WilsonNet/tabmaster-2000#build-from-source">Build from Source</a>
+            </span>
+          </div>
         </div>
       </div>
     </section>
