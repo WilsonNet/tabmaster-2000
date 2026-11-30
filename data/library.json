@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "default_loop_interval_sec": 5.0,
+  "videos": [
+    {
+      "id": "-lYZ1sqtD-Q",
+      "url": "https://www.youtube.com/watch?v=-lYZ1sqtD-Q",
+      "title": "Undone (The Sweater Song) Weezer Cover / Guitar Tab / Lesson / Tutorial",
+      "channel": "Egor5287 Archive",
+      "duration_sec": 212.0,
+      "folder": "weezer",
+      "last_speed": 0.75,
+      "last_pos_sec": 0.0,
+      "bookmarks": [
+        {
+          "id": "bm-intro",
+          "label": "Intro Arpeggio",
+          "start_sec": 4.0,
+          "end_sec": 24.0,
+          "speed": 0.75,
+          "interval_sec": -1.0
+        },
+        {
+          "id": "bm-verse",
+          "label": "Main Riff & Verse",
+          "start_sec": 24.0,
+          "end_sec": 52.0,
+          "speed": 0.85,
+          "interval_sec": -1.0
+        }
+      ]
+    }
+  ]
+}

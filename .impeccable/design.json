@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T03:34:00Z",
+  "title": "Design System: TabMaster 2000",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Brass Fret Amber",
+        "canonical": "#e59a38",
+        "tonalRamp": ["#2d2315", "#4d381b", "#755222", "#a16e2a", "#cf8831", "#e59a38", "#f2ae52", "#fad092"]
+      },
+      "breath": {
+        "role": "secondary",
+        "displayName": "Terracotta Breath Coral",
+        "canonical": "#d96b43",
+        "tonalRamp": ["#2d160f", "#4b2217", "#6e3120", "#95432c", "#bc5738", "#d96b43", "#e68b69", "#f4beaa"]
+      },
+      "ok": {
+        "role": "semantic",
+        "displayName": "Studio Emerald",
+        "canonical": "#42b87a",
+        "tonalRamp": ["#0f281b", "#18422d", "#216141", "#2b8256", "#35a06a", "#42b87a", "#6fce9c", "#a7e6c4"]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Workspace Canvas",
+        "canonical": "#131519",
+        "tonalRamp": ["#08090b", "#0e0f12", "#131519", "#1a1d23", "#242830", "#2a2e37", "#88857e", "#f2efe9"]
+      }
+    },
+    "typographyMeta": {
+      "title": { "displayName": "Title", "purpose": "Modal headers and video stage title cards." },
+      "body": { "displayName": "Body", "purpose": "Library items, bookmark labels, and help copy." },
+      "label": { "displayName": "Label / Telemetry", "purpose": "Tabular timecodes, speeds, keycaps, and footer hints." },
+      "countdown": { "displayName": "Countdown", "purpose": "Between-loop Breath Rest countdown timer." }
+    },
+    "shadows": [
+      { "name": "modal-scrim", "value": "0 20px 50px rgba(0, 0, 0, 0.55)", "purpose": "Depth separation for F1 Help, Add URL, and Save Bookmark modals only." }
+    ],
+    "motion": [
+      { "name": "state-swap", "value": "150ms cubic-bezier(0.2, 0, 0, 1)", "purpose": "Fast button hover, focus ring, and loop toggle color transitions." }
+    ],
+    "breakpoints": [
+      { "name": "compact", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Action Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary practice CTA (Play, Download & Play, + Add, Save & Loop).",
+      "html": "<button class=\"ds-btn-primary\">Download &amp; Play [Enter]</button>",
+      "css": ".ds-btn-primary { background: #e59a38; color: #0e0f12; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; transition: background 150ms ease; } .ds-btn-primary:hover { background: #f2ae52; } .ds-btn-primary:focus-visible { outline: 2px solid #f2ae52; outline-offset: 2px; }"
+    },
+    {
+      "name": "Surface Control Button",
+      "kind": "button",
+      "refersTo": "button-surface",
+      "description": "Secondary transport, seek, and loop mode controls.",
+      "html": "<button class=\"ds-btn-surface\">Loop [l]</button>",
+      "css": ".ds-btn-surface { background: #1a1d23; color: #9a9892; font-family: 'IBM Plex Mono', monospace; font-size: 12px; padding: 6px 10px; border: 1px solid #2a2e37; border-radius: 4px; cursor: pointer; transition: color 150ms ease, border-color 150ms ease; } .ds-btn-surface:hover { color: #f2efe9; border-color: #88857e; }"
+    },
+    {
+      "name": "Active Bookmark Card",
+      "kind": "card",
+      "refersTo": "bookmark-card-looping",
+      "description": "Looping practice section row showing range, speed, and rest interval.",
+      "html": "<div class=\"ds-bm-card\"><div class=\"ds-bm-top\"><span>Intro Arpeggio</span><span class=\"ds-bm-badge\">LOOP</span></div><div class=\"ds-bm-meta\"><span>00:04–00:24</span><span>0.75x · 5s</span></div></div>",
+      "css": ".ds-bm-card { background: #2d2315; color: #f2efe9; border: 1px solid #e59a38; border-radius: 6px; padding: 10px; font-family: Inter, sans-serif; width: 248px; } .ds-bm-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 500; margin-bottom: 6px; } .ds-bm-badge { background: #e59a38; color: #0e0f12; font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; } .ds-bm-meta { display: flex; justify-content: space-between; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #9a9892; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Breath Countdown Strip",
+      "kind": "custom",
+      "description": "Docked between-rep rest banner that preserves unobstructed view of bottom guitar tabs.",
+      "html": "<div class=\"ds-breath\"><span class=\"ds-breath-dot\"></span><div class=\"ds-breath-info\"><div class=\"ds-breath-k\">BREATHE · HANDS READY</div><div class=\"ds-breath-sub\">Next: Intro Arpeggio · 0.75x</div></div><span class=\"ds-breath-time\">4.7s</span></div>",
+      "css": ".ds-breath { display: flex; align-items: center; gap: 12px; background: #0e0f12; border-top: 1px solid #d96b43; padding: 8px 16px; color: #f2efe9; font-family: Inter, sans-serif; } .ds-breath-dot { width: 8px; height: 8px; border-radius: 9999px; background: #d96b43; } .ds-breath-info { flex: 1; } .ds-breath-k { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #d96b43; letter-spacing: 0.04em; } .ds-breath-sub { font-size: 12px; color: #f2efe9; } .ds-breath-time { font-family: 'IBM Plex Mono', monospace; font-size: 20px; font-weight: 700; color: #d96b43; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "URL / Bookmark Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Single-line modal and search input field.",
+      "html": "<input class=\"ds-input\" value=\"https://www.youtube.com/watch?v=-lYZ1sqtD-Q\" />",
+      "css": ".ds-input { width: 100%; height: 36px; background: #1a1d23; color: #f2efe9; border: 1px solid #2a2e37; border-radius: 6px; padding: 0 12px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; } .ds-input:focus { outline: none; border-color: #e59a38; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Practice Studio Console",
+    "overview": "TabMaster 2000 is built for a musician sitting in a dimly lit room with a guitar across their lap and the monitor two to three feet away. Every surface prioritizes immediate scanability, non-jittering numerical precision, and zero visual competition with the white-on-black guitar tablature rendered inside the video stage.\n\nRather than cold SaaS slate or decorative glass effects, the interface layers warm studio-charcoal tones separated by crisp 1px hairlines, keeping the video stage in deep obsidian (#08090b) and reserving warm brass fret-marker amber (#e59a38) strictly for the active pane, active A-B loop span, and primary action triggers.",
+    "keyCharacteristics": [
+      "Warm studio-charcoal tonal hierarchy with 1px structural borders and zero decorative shadows at rest.",
+      "Tabular monospace telemetry (IBM Plex Mono) for every timecode, speed multiplier, keycap hint, and breath rest countdown.",
+      "Non-occluding docked Breath Countdown Strip (#d96b43) so the opening tab frame stays 100% readable while resting between loop reps."
+    ],
+    "rules": [
+      {
+        "name": "The Brass Budget Rule",
+        "body": "Brass Fret Amber (#e59a38) occupies no more than 10% of the viewport and appears only on primary actions, the active pane indicator, and active loop bounds.",
+        "section": "colors"
+      },
+      {
+        "name": "The Breath Separation Rule",
+        "body": "Terracotta Breath Coral (#d96b43) is never used for normal playback chrome; its appearance signals exclusively that the loop is pausing for the guitarist to breathe and prepare hands.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Numerals Rule",
+        "body": "Every numerical readout that updates over time (playhead, bookmark range, speed multiplier, breath timer, download percentage) uses font-mono and tabular-nums so digits never shift horizontally during playback.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-Console Rule",
+        "body": "Persistent workspace panes never cast drop shadows; separation comes from tonal ground shifts and 1px hairlines.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the Breath Countdown banner docked below the video stage so bottom-aligned guitar tablature stays 100% unobstructed.",
+      "Do preserve 1px hairline rings around focused panes and active loops rather than adding thick colored side borders.",
+      "Do keep every transport control (Play, -5s/+5s, Loop, Single/Cycle, Speed, Rest, Mute) on a single row at 1024px+."
+    ],
+    "donts": [
+      "Don't place floating overlays over the lower 25% of the video stage where guitar tabs live.",
+      "Don't use ink-dim darker than #88857e on #1a1d23 or #0e0f12 grounds.",
+      "Don't omit keyboard shortcut badges on primary actions or allow mouse-only workflows."
+    ]
+  }
+}

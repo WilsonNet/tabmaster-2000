@@ -1,0 +1,15 @@
+build/
+*.mp4
+*.mkv
+*.webm
+*.part
+*.ytdl
+data/videos/
+data/thumbs/
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/config.local.json
+tests/e2e/out/
+tests/e2e/tmp/
+vui-test-results/

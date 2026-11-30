@@ -1,0 +1,101 @@
+app ../../build/tabmaster-2000 --data {test}/data --seed tmp/seed
+size 1440x900
+baselines tmp/baselines
+
+test "playback, speed, bookmarks, and breath countdown"
+  wait 25
+  expect-text "TABMASTER 2000"
+  expect-text "Intro Arpeggio"
+  expect-text "Main Riff & Verse"
+  expect-frame-ms 60
+
+  # Switch to Player pane and step speed down
+  type "2"
+  type "["
+  expect-text "0.90x"
+  type "["
+  expect-text "0.80x"
+  key backspace
+  expect-text "1.00x"
+
+  # Set A and B and save as named bookmark
+  raw {"cmd":"set-pos","sec":"1.0"}
+  type "i"
+  raw {"cmd":"set-pos","sec":"4.0"}
+  type "o"
+  expect-text "Loop ON [l]"
+  type "b"
+  expect-text "Save Practice Bookmark"
+  key enter
+  wait 3
+  expect-text "Section 3"
+
+  # Adjust rest interval
+  type "R"
+  expect-text "6s"
+  type "r"
+  expect-text "5s"
+
+  # Trigger Breath Countdown between loops
+  raw {"cmd":"trigger-breath"}
+  wait 4
+  expect-text "BREATHE · HANDS READY"
+  expect-text "Start Now [Space]"
+  screenshot player_breath
+
+  # Skip breath with Space
+  key space
+  wait 3
+  expect-no-text "BREATHE · HANDS READY"
+  screenshot player_active
+
+test "context-aware F1 help across panes"
+  wait 15
+  # Library context
+  type "1"
+  key f1
+  expect-text "CONTEXT: LIBRARY"
+  expect-text "Active Pane: LIBRARY"
+  expect-text "Download selected video via yt-dlp"
+  key escape
+  expect-no-text "CONTEXT: LIBRARY"
+
+  # Bookmarks context
+  type "3"
+  key f1
+  expect-text "CONTEXT: BOOKMARKS"
+  expect-text "Active Pane: BOOKMARKS"
+  expect-text "Edit bookmark label, speed, or rest interval"
+  screenshot help_bookmarks
+  key f1
+  expect-no-text "CONTEXT: BOOKMARKS"
+
+  # Player context
+  type "2"
+  key f1
+  expect-text "CONTEXT: PLAYER"
+  expect-text "Set Loop In (A) / Loop Out (B) at playhead"
+  key escape
+
+test "library vim navigation, add modal, and cloud state"
+  wait 15
+  click "Cloud Lesson"
+  wait 4
+  expect-text "Download & Play [Enter]"
+  screenshot cloud_download_card
+
+  # Open Add URL modal
+  type "a"
+  expect-text "Add YouTube Video"
+  screenshot add_url_modal
+  key escape
+  expect-no-text "Add YouTube Video"
+
+  # Return to local video and resize to compact 1024x700
+  click "Undone (The Sweater Song)"
+  wait 10
+  resize 1024 700
+  wait 4
+  expect-text "TABMASTER 2000"
+  expect-text "Bookmarks"
+  screenshot compact_1024

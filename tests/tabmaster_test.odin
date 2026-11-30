@@ -1,0 +1,147 @@
+package tabmaster_tests
+
+import "core:os"
+import "core:path/filepath"
+import "core:testing"
+import tm "../src"
+
+@(test)
+test_extract_youtube_id :: proc(t: ^testing.T) {
+	id1, ok1 := tm.extract_youtube_id("https://www.youtube.com/watch?v=-lYZ1sqtD-Q")
+	defer delete(id1)
+	testing.expect(t, ok1, "expected watch URL ok")
+	testing.expect_value(t, id1, "-lYZ1sqtD-Q")
+
+	id2, ok2 := tm.extract_youtube_id("https://youtu.be/-lYZ1sqtD-Q?t=42")
+	defer delete(id2)
+	testing.expect(t, ok2, "expected youtu.be URL ok")
+	testing.expect_value(t, id2, "-lYZ1sqtD-Q")
+
+	id3, ok3 := tm.extract_youtube_id("https://www.youtube.com/watch?list=PL123&v=abcDEF12345&index=2")
+	defer delete(id3)
+	testing.expect(t, ok3, "expected &v= param ok")
+	testing.expect_value(t, id3, "abcDEF12345")
+
+	id4, ok4 := tm.extract_youtube_id("https://www.youtube.com/shorts/xyz98765432")
+	defer delete(id4)
+	testing.expect(t, ok4, "expected shorts URL ok")
+	testing.expect_value(t, id4, "xyz98765432")
+}
+
+@(test)
+test_sanitize_folder :: proc(t: ^testing.T) {
+	f1 := tm.sanitize_folder("  Weezer / Blue Album! ")
+	defer delete(f1)
+	testing.expect_value(t, f1, "weezer-blue-album")
+
+	f2 := tm.sanitize_folder("../../etc")
+	defer delete(f2)
+	testing.expect_value(t, f2, "etc")
+
+	f3 := tm.sanitize_folder("")
+	defer delete(f3)
+	testing.expect_value(t, f3, "inbox")
+}
+
+@(test)
+test_library_roundtrip :: proc(t: ^testing.T) {
+	tmp := "/tmp/tabmaster_unit_test"
+	_ = os.make_directory_all(tmp)
+	path, _ := filepath.join({tmp, "library.json"}, context.temp_allocator)
+	defer os.remove_all(tmp)
+
+	lib := tm.library_default()
+	lib.default_loop_interval_sec = 5.0
+	v := tm.Video_Item{
+		id           = "vid1",
+		url          = "https://www.youtube.com/watch?v=-lYZ1sqtD-Q",
+		title        = "Test Guitar Lesson",
+		channel      = "Test Channel",
+		duration_sec = 180.0,
+		folder       = "rock",
+		last_speed   = 0.8,
+	}
+	append(&v.bookmarks, tm.Bookmark{
+		id           = "bm1",
+		label        = "Chorus",
+		start_sec    = 12.5,
+		end_sec      = 28.0,
+		speed        = 0.75,
+		interval_sec = 5.0,
+	})
+	append(&lib.videos, v)
+	defer {
+		delete(lib.videos[0].bookmarks)
+		delete(lib.videos)
+	}
+
+	testing.expect(t, tm.library_save(path, &lib), "expected library_save to succeed")
+
+	loaded, ok := tm.library_load(path)
+	defer tm.library_destroy(&loaded)
+	testing.expect(t, ok, "expected library_load to succeed")
+	testing.expect_value(t, len(loaded.videos), 1)
+	testing.expect_value(t, loaded.videos[0].folder, "rock")
+	testing.expect_value(t, len(loaded.videos[0].bookmarks), 1)
+	testing.expect_value(t, loaded.videos[0].bookmarks[0].label, "Chorus")
+}
+
+@(test)
+test_loop_and_breath_state_machine :: proc(t: ^testing.T) {
+	ls := tm.loop_default()
+	testing.expect_value(t, ls.rest_interval_sec, 5.0)
+
+	tm.loop_set_a(&ls, 10.0)
+	tm.loop_set_b(&ls, 20.0)
+	testing.expect(t, ls.enabled, "setting B should enable loop")
+	testing.expect_value(t, ls.phase, tm.Loop_Phase.Playing_Range)
+
+	// Reaches B -> pause, seek back to A, enter Breathing for 5s
+	act1 := tm.loop_tick(&ls, 20.1, false, 0.016, nil, 5.0)
+	testing.expect(t, act1.loop_wrapped, "expected loop wrap at B")
+	testing.expect(t, act1.should_pause, "expected pause during breath")
+	testing.expect(t, act1.should_seek, "expected seek back to A")
+	testing.expect_value(t, act1.seek_sec, 10.0)
+	testing.expect_value(t, ls.phase, tm.Loop_Phase.Breathing)
+	testing.expect_value(t, ls.breath_remaining, 5.0)
+
+	// Step 3s -> still breathing
+	act2 := tm.loop_tick(&ls, 10.0, true, 3.0, nil, 5.0)
+	testing.expect(t, !act2.should_unpause, "should still be breathing at 2s left")
+	testing.expect_value(t, ls.phase, tm.Loop_Phase.Breathing)
+
+	// Step 2.1s -> finish breath, unpause, increment rep
+	act3 := tm.loop_tick(&ls, 10.0, true, 2.1, nil, 5.0)
+	testing.expect(t, act3.should_unpause, "expected unpause when breath finishes")
+	testing.expect_value(t, ls.phase, tm.Loop_Phase.Playing_Range)
+	testing.expect_value(t, ls.rep_count, 1)
+
+	// Cycle_All bookmarks mode
+	bms := [?]tm.Bookmark{
+		{id = "1", label = "A", start_sec = 0, end_sec = 10, speed = 0.7, interval_sec = 0},
+		{id = "2", label = "B", start_sec = 15, end_sec = 30, speed = 0.9, interval_sec = 5},
+	}
+	ls.mode = .Cycle_All
+	_ = tm.loop_arm_bookmark(&ls, 0, bms[0], 5.0)
+	act4 := tm.loop_tick(&ls, 10.2, false, 0.5, bms[:], 5.0)
+	testing.expect_value(t, ls.active_bookmark_idx, 1)
+	testing.expect_value(t, act4.seek_sec, 15.0)
+	testing.expect(t, act4.should_set_speed, "expected target speed from next bookmark")
+	testing.expect_value(t, act4.target_speed, 0.9)
+	testing.expect(t, act4.should_pause, "expected breath pause on bookmark 2")
+
+	// Space skip breath
+	testing.expect(t, tm.loop_skip_breath(&ls), "expected skip_breath to return unpause")
+	testing.expect_value(t, ls.phase, tm.Loop_Phase.Playing_Range)
+}
+
+@(test)
+test_context_aware_help_shortcuts :: proc(t: ^testing.T) {
+	lib_docs := tm.shortcuts_for_scope(.Library, context.temp_allocator)
+	play_docs := tm.shortcuts_for_scope(.Player, context.temp_allocator)
+	bm_docs := tm.shortcuts_for_scope(.Bookmarks, context.temp_allocator)
+	testing.expect(t, len(lib_docs) > 0, "library help docs present")
+	testing.expect(t, len(play_docs) > 0, "player help docs present")
+	testing.expect(t, len(bm_docs) > 0, "bookmarks help docs present")
+	testing.expect_value(t, tm.format_time(125.4, true, context.temp_allocator), "02:05.4")
+}
