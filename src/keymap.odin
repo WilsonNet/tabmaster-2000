@@ -620,6 +620,7 @@ handle_special_key :: proc(a: ^app.App, key: ui.Key, mods: ui.Mods) -> bool {
 	if key == .Escape {
 		if s.modal != .None {
 			s.modal = .None
+			s.want_modal_focus = false
 			s.modal_err = ""
 			return true
 		}
@@ -647,14 +648,14 @@ handle_special_key :: proc(a: ^app.App, key: ui.Key, mods: ui.Mods) -> bool {
 		return false
 	}
 	if s.modal == .Add_Url {
-		if key == .Enter {
+		if key == .Enter && a.ctx.focus_id == 0 {
 			commit_add_url_modal()
 			return true
 		}
 		return false
 	}
 	if s.modal == .Bookmark_Edit {
-		if key == .Enter {
+		if key == .Enter && a.ctx.focus_id == 0 {
 			commit_bookmark_modal()
 			return true
 		}
@@ -665,7 +666,7 @@ handle_special_key :: proc(a: ^app.App, key: ui.Key, mods: ui.Mods) -> bool {
 	}
 
 	if s.search_active {
-		if key == .Enter {
+		if key == .Enter && a.ctx.focus_id == 0 {
 			s.search_active = false
 			ui.focus(0)
 			if idx := current_selected_video_index(); idx >= 0 {
@@ -804,7 +805,10 @@ handle_sdl_event :: proc(a: ^app.App, e: ^sdl.Event) -> bool {
 	case sdl.K_ESCAPE:
 		return handle_special_key(a, .Escape, mods)
 	case sdl.K_RETURN, sdl.K_KP_ENTER:
-		if s.modal == .None || s.modal == .Add_Url || s.modal == .Bookmark_Edit {
+		if s.modal == .None && !s.search_active {
+			return handle_special_key(a, .Enter, mods)
+		}
+		if (s.modal == .Add_Url || s.modal == .Bookmark_Edit) && a.ctx.focus_id == 0 {
 			return handle_special_key(a, .Enter, mods)
 		}
 		return false

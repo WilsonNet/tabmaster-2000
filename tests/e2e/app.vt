@@ -136,3 +136,51 @@ test "ultra-narrow 440x780 and wide 1280x800 adaptation"
   type "B"
   wait 3
   expect-text "Intro Arpeggio"
+
+test "add url and bookmark modal forms: focus, selection, undo, tab, submit"
+  wait 15
+  # Open Add URL modal; URL field auto-focused with blinking caret
+  type "a"
+  wait 3
+  expect-text "Add YouTube Video"
+  # Validation on empty URL submit
+  key enter
+  wait 2
+  expect-text "Paste or type a YouTube URL first"
+
+  # Type URL, select all (visible highlight), undo, re-type, Tab to Folder and replace
+  type "https://youtu.be/abc123"
+  key a ctrl
+  wait 2
+  screenshot modal_add_url_selection
+  key z ctrl
+  wait 2
+  type "https://youtu.be/xyz987"
+  key tab
+  wait 2
+  type "riffs"
+  # Tab to Cancel and press Enter -> cancels cleanly
+  key tab
+  wait 2
+  key enter
+  wait 2
+  expect-no-text "Add YouTube Video"
+
+  # Bookmark modal: Tab through Label -> Speed -> Breath Rest, edit & submit
+  type "b"
+  wait 3
+  expect-text "Save Practice Bookmark"
+  type "Bridge Solo"
+  key tab
+  wait 2
+  type "0.65"
+  key tab
+  wait 2
+  type "3.0"
+  screenshot modal_bookmark_form
+  key enter
+  wait 3
+  expect-no-text "Save Practice Bookmark"
+  expect-text "Bridge Solo"
+  expect-text "0.65x"
+  expect-text "3s"

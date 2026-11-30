@@ -500,7 +500,7 @@ render_bookmarks_panel :: proc(is_wide, is_narrow: bool) {
 						is_looping ? "bg-accent-soft ring-1 ring-accent" : (is_sel && focused ? "bg-surface ring-1 ring-accent/70" : "bg-surface/70 ring-1 ring-border hover:bg-surface"),
 					)
 					idx_cls := ui.cx("shrink-0 font-mono text-[10px] tabular-nums", is_looping ? "text-ink-muted" : "text-ink-dim")
-					if ui.button_box(card_cls) {
+					if ui.div(ui.cx("cursor-pointer", card_cls), {.Focusable}) {
 						if ui.div(stacked_card ? "flex w-full items-center gap-2" : "flex min-w-0 flex-1 items-center gap-2") {
 							ui.text(fmt.tprintf("%d", i + 1), idx_cls)
 							ui.text(bm.label, "min-w-0 flex-1 truncate text-xs font-medium text-ink")
@@ -531,7 +531,7 @@ render_bookmarks_panel :: proc(is_wide, is_narrow: bool) {
 
 render_library_drawer :: proc() {
 	// Scrim confined between top bar (40px) and status bar (24px)
-	if ui.pressable("fixed top-10 bottom-6 inset-x-0 z-30 bg-black/60") {
+	if ui.div("fixed top-10 bottom-6 inset-x-0 z-30 bg-black/60") {
 		if ui.clicked() {
 			set_library_open(false)
 		}
@@ -557,11 +557,9 @@ render_library_drawer :: proc() {
 
 		if s.search_active || len(s.search_buf) > 0 {
 			if ui.div("border-b border-border px-3 py-2") {
-				res := ui.text_input(&s.search_buf, "h-8 w-full rounded bg-canvas px-2.5 font-sans text-xs text-ink ring-1 ring-border focus:ring-accent placeholder:text-ink-dim", "Filter title, channel, folder... (Esc)")
+				res := ui.text_input(&s.search_buf, "h-8 w-full bg-canvas px-2.5 text-xs", "Filter title, channel, folder... (Esc)")
 				if s.want_modal_focus && s.modal == .None && s.search_active {
-					if ln := ui.last(); ln != nil {
-						ui.focus(ln.id)
-					}
+					ui.focus(res.id)
 					s.want_modal_focus = false
 				}
 				if res.changed {
@@ -570,6 +568,9 @@ render_library_drawer :: proc() {
 				if res.submitted {
 					s.search_active = false
 					ui.focus(0)
+					if idx := current_selected_video_index(); idx >= 0 {
+						set_active_video(idx, auto_download = true)
+					}
 				}
 			}
 		}
@@ -622,7 +623,7 @@ render_library_drawer :: proc() {
 						"flex w-full flex-col gap-1 rounded-md px-2.5 py-2 text-left transition-colors",
 						is_selected ? "bg-surface ring-1 ring-accent/70" : (is_playing ? "bg-surface ring-1 ring-border" : "hover:bg-surface/70"),
 					)
-					if ui.button_box(row_cls) {
+					if ui.div(ui.cx("cursor-pointer", row_cls), {.Focusable}) {
 						if ui.div("flex w-full items-center gap-2") {
 							if is_dl {
 								ui.el("size-2 shrink-0 rounded-full bg-warn animate-pulse")
