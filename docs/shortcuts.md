@@ -2,6 +2,8 @@
 
 TabMaster 2000 is 100% keyboard-driven. Press **`F1`** or **`?`** inside the app at any time to open the **context-aware** cheat sheet for your active pane.
 
+![Context-Aware F1 Shortcuts Overlay](media/split-help.png)
+
 ---
 
 ## Global Navigation & Layout

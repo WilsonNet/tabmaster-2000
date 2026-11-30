@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TabMaster 2000 — Keyboard-Driven Guitar Tab Practice Workstation</title>
+  <meta name="description" content="Native Odin + vinland-ui + libmpv workstation for practicing YouTube guitar tabs in a 1/3 monitor split with pitch-locked slowdown, breath countdown loops, and POSIX XDG storage." />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/logo.svg" alt="TabMaster 2000 logo" width="28" height="28" />
+        <span>TabMaster 2000</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a class="nav-link" href="#captures">Captures</a>
+        <a class="nav-link" href="#loop-engine">Loop Engine</a>
+        <a class="nav-link" href="#storage">Storage</a>
+        <a class="nav-link" href="docs/workflow.html">Docs</a>
+        <a class="nav-link" href="docs/shortcuts.html">Shortcuts</a>
+      </nav>
+      <div class="masthead-actions">
+        <a class="btn btn-surface btn-sm" href="https://github.com/WilsonNet/tabmaster-2000">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          <span>GitHub</span>
+        </a>
+        <a class="btn btn-primary btn-sm" href="#install">Build &amp; Run</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="workbench-band">
+      <div class="container workbench-grid">
+        <div class="bench-copy">
+          <h1>Practice YouTube guitar tabs without touching the mouse.</h1>
+          <p class="bench-lead">
+            TabMaster 2000 pairs embedded <code>libmpv</code> video and <code>yt-dlp</code> caching inside a native
+            <code>540x900</code> 1/3-monitor split beside your editor—complete with pitch-locked slowdown, Vim seeking,
+            named A–B bookmarks, and an unobstructed breath rest countdown between reps.
+          </p>
+
+          <div class="bench-actions">
+            <a class="btn btn-primary" href="docs/workflow.html">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>Read Documentation</span>
+            </a>
+            <a class="btn btn-surface" href="docs/shortcuts.html">Shortcut Reference</a>
+            <a class="btn btn-surface" href="docs/storage.html">XDG Storage</a>
+          </div>
+
+          <div class="cmd-bar">
+            <code id="hero-build-cmd"><span class="cmd-prompt">$</span>git clone https://github.com/WilsonNet/tabmaster-2000 &amp;&amp; cd tabmaster-2000 &amp;&amp; ./build.sh &amp;&amp; ./build/tabmaster-2000</code>
+            <button class="copy-btn" type="button" data-copy-target="hero-build-cmd" aria-label="Copy build command">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="copy-label">Copy</span>
+            </button>
+          </div>
+
+          <div class="console-panel" aria-label="Interactive practice console keymap simulator">
+            <div class="console-topbar">
+              <div class="console-song">
+                <span class="dot-cached" aria-hidden="true"></span>
+                <span>Undone (The Sweater Song) · Intro Arpeggio</span>
+              </div>
+              <div class="console-telemetry">
+                <span class="tel-pill">Pos <strong id="tel-pos">00:12 / 03:32</strong></span>
+                <span class="tel-pill">Speed <strong id="tel-speed">0.75x</strong></span>
+                <span class="tel-pill">Saved <strong id="tel-saved">0.75x</strong></span>
+                <span class="tel-pill tel-breath">Rest <strong id="tel-rest">5s</strong></span>
+                <span class="tel-pill"><strong id="tel-loop">Single [T]</strong></span>
+              </div>
+            </div>
+
+            <div class="ruler-strip">
+              <div class="ruler-meta">
+                <span>Bookmark A 00:04.0 — B 00:24.0</span>
+                <span>Click keycaps or press keys on your keyboard</span>
+              </div>
+              <div class="ruler-track">
+                <div class="ruler-loop-span"></div>
+                <div id="ruler-playhead" class="ruler-playhead" style="left: 17.1%"></div>
+              </div>
+            </div>
+
+            <div class="keycap-grid">
+              <button class="keycap-btn" type="button" data-key-action="seek-back-5">
+                <kbd>h</kbd>
+                <span>Seek -5s</span>
+              </button>
+              <button class="keycap-btn" type="button" data-key-action="seek-fwd-5">
+                <kbd>l</kbd>
+                <span>Seek +5s</span>
+              </button>
+              <button class="keycap-btn" type="button" data-key-action="seek-back-1">
+                <kbd>H</kbd>
+                <span>Fine seek -1s</span>
+              </button>
+              <button class="keycap-btn" type="button" data-key-action="seek-fwd-1">
+                <kbd>L</kbd>
+                <span>Fine seek +1s</span>
+              </button>
+              <button class="keycap-btn" type="button" data-key-action="speed-down">
+                <kbd>[</kbd>
+                <span>Speed -10%</span>
+              </button>
+              <button class="keycap-btn" type="button" data-key-action="speed-up">
+                <kbd>]</kbd>
+                <span>Speed +10%</span>
+              </button>
+              <button class="keycap-btn" type="button" data-key-action="save-speed">
+                <kbd>s</kbd>
+                <span>Save speed</span>
+              </button>
+              <button class="keycap-btn" type="button" data-key-action="rest-up">
+                <kbd>R</kbd>
+                <span>Rest +1s</span>
+              </button>
+            </div>
+
+            <div class="console-status">
+              <span id="console-toast">Looping 'Intro Arpeggio' (0.75x, rest 5s)</span>
+              <span class="console-hint">libmpv · yt-dlp · F1</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="monitor-bezel" aria-label="TabMaster 2000 1/3-split live recording">
+          <div class="bezel-bar">
+            <span class="bezel-badge">540x900 · 1/3 SPLIT</span>
+            <span>REAL CAPTURE · LIBMPV</span>
+          </div>
+          <div class="bezel-video-wrap">
+            <video src="media/demo.mp4" poster="media/demo-poster.png" autoplay muted loop playsinline controls preload="auto" width="540" height="900">
+              Your browser does not support embedded MP4 playback; open <a href="media/demo.mp4">demo.mp4</a> directly.
+            </video>
+          </div>
+          <div class="bezel-caption">
+            <span>Slow speed &rarr; Save <code>s</code> &rarr; Breath rest &rarr; Library <code>1</code></span>
+            <a href="media/demo.mp4">MP4</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="captures" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Built for a 1/3 monitor split—and ready for full screen.</h2>
+          <p>
+            Inspect every layout state from live headless captures: compact 2-row transport below the video stage,
+            an inward Library drawer that only covers playback while you pick a song, and a wide-screen sidebar toggleable with <code>B</code>.
+          </p>
+        </div>
+
+        <div class="capture-tabs" role="tablist" aria-label="Screenshot states">
+          <button
+            class="pane-tab is-active"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            data-capture-tab
+            data-src="media/split-practice.png"
+            data-title="1/3 Split Practice Console (540x900)"
+            data-desc="Sized to sit next to your editor or terminal: 16:9 libmpv video stage up top, A–B loop ruler, 2-row transport deck, and clickable section bookmarks directly below."
+            data-points="2::Focus player controls & curated mpv keybindings||h / l::Seek ±5s (H / L for ±1s, , / . for 1 frame)||s::Save current practice speed straight onto the active bookmark">
+            <span>1/3 Practice</span>
+          </button>
+          <button
+            class="pane-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-capture-tab
+            data-src="media/split-breath.png"
+            data-title="Docked Breath Rest Countdown Banner"
+            data-desc="When the playhead hits B, TabMaster 2000 seeks back to A, pauses on the opening chord frame, and docks the terracotta Breath countdown strictly below the video so bottom guitar tabs stay readable."
+            data-points="r / R::Adjust default or per-bookmark breath pause from 0s to 30s||Space::Skip the active countdown immediately and start the next rep||00:04.0::Stays parked cleanly at bar 1 until your fretting hand resets">
+            <span>Breath Rest</span>
+          </button>
+          <button
+            class="pane-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-capture-tab
+            data-src="media/split-library-drawer.png"
+            data-title="Inward Library Drawer"
+            data-desc="Instead of stealing permanent screen width in split mode, the song Library slides inward over the video edge on demand and closes as soon as you launch a lesson."
+            data-points="1 / Ctrl+b::Slide Library drawer open or closed at any time||a::Paste a YouTube URL and assign a folder slug||Enter / d::Download via yt-dlp into ~/.cache/tabmaster-2000/videos/">
+            <span>Library Drawer</span>
+            <kbd>1</kbd>
+          </button>
+          <button
+            class="pane-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-capture-tab
+            data-src="media/split-help.png"
+            data-title="Context-Aware F1 Shortcut Overlay"
+            data-desc="Press F1 or ? anywhere to bring your active pane's exact Vim bindings to the top alongside curated mpv transport keys and global focus jumps."
+            data-points="F1 / ?::Adapts header & top bindings to Library, Player, or Bookmarks||e::Edit active bookmark label, speed, or custom breath rest||Esc::Dismiss overlay instantly without losing loop position">
+            <span>F1 Context Help</span>
+            <kbd>F1</kbd>
+          </button>
+          <button
+            class="pane-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-capture-tab
+            data-src="media/wide-desktop.png"
+            data-title="Wide Desktop Split (1280x760)"
+            data-desc="Above 960px, Bookmarks dock into a crisp 336px right rail alongside a single-row transport deck. Press B anytime to hide the rail and expand guitar tabs across 100% width."
+            data-points="B::Show or hide the Bookmarks panel in both split and wide layouts||3::Focus Bookmarks pane for j/k navigation and Enter loop launch||T::Switch between Single bookmark loop and Cycle All progression">
+            <span>Wide Desktop</span>
+            <kbd>B</kbd>
+          </button>
+        </div>
+
+        <div class="capture-stage">
+          <div class="capture-frame">
+            <img id="capture-image" src="media/split-practice.png" alt="1/3 Split Practice Console (540x900)" loading="lazy" />
+          </div>
+          <div class="capture-meta">
+            <h3 id="capture-title">1/3 Split Practice Console (540x900)</h3>
+            <p id="capture-desc">
+              Sized to sit next to your editor or terminal: 16:9 libmpv video stage up top, A–B loop ruler,
+              2-row transport deck, and clickable section bookmarks directly below.
+            </p>
+            <ul id="capture-points" class="capture-points">
+              <li><kbd>2</kbd><span>Focus player controls &amp; curated mpv keybindings</span></li>
+              <li><kbd>h / l</kbd><span>Seek ±5s (H / L for ±1s, , / . for 1 frame)</span></li>
+              <li><kbd>s</kbd><span>Save current practice speed straight onto the active bookmark</span></li>
+            </ul>
+            <a class="btn btn-surface btn-sm" href="docs/workflow.html">Open Layout &amp; Workflow Guide</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="loop-engine" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Progressive-speed practice built into the timeline.</h2>
+          <p>
+            Slow a tricky solo to 0.65x without changing pitch, save that speed straight into JSON with <code>s</code>,
+            and take five hands-free seconds between repetitions while reading bar 1.
+          </p>
+        </div>
+
+        <div class="loop-architecture">
+          <div class="state-timeline">
+            <div class="timeline-track">
+              <div class="timeline-row is-amber">
+                <div class="phase-tag">MARK A–B</div>
+                <div class="phase-body">
+                  <strong>Pin exact bars frame-by-frame</strong>
+                  <span>Scrub with <code>h/l</code> (±5s), fine-tune with <code>H/L</code> (±1s) or <code>,/.</code> (1 frame), then press <code>i</code>, <code>o</code>, and <code>b</code>.</span>
+                </div>
+              </div>
+              <div class="timeline-row">
+                <div class="phase-tag">TRAIN 0.65x</div>
+                <div class="phase-body">
+                  <strong>Drop tempo while keeping concert pitch</strong>
+                  <span>Tap <code>[</code> or <code>]</code> in 10% increments (<code>audio-pitch-correction=yes</code>), then press <code>s</code> anywhere to persist your new speed.</span>
+                </div>
+              </div>
+              <div class="timeline-row is-breath">
+                <div class="phase-tag">BREATHE 5.0s</div>
+                <div class="phase-body">
+                  <strong>Pause on frame A before the next rep</strong>
+                  <span>On wrap at B, playback jumps cleanly back to A, holds for <code>r/R</code> rest seconds (<code>Space</code> skips), then fires Rep #2.</span>
+                </div>
+              </div>
+              <div class="timeline-row">
+                <div class="phase-tag">CYCLE [T]</div>
+                <div class="phase-body">
+                  <strong>Chain bookmarks with per-section speeds</strong>
+                  <span>Toggle <code>T</code> to walk automatically from <em>Intro Arpeggio</em> (0.75x) through <em>Main Riff</em> (0.85x) and <em>Chorus</em> (0.90x).</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-digest">
+            <div class="key-digest-head">
+              <span>Essential Practice Keys</span>
+              <a href="docs/shortcuts.html">All 30+ keys &rarr;</a>
+            </div>
+            <div class="key-digest-list">
+              <div class="key-digest-row">
+                <span>Toggle inward Library drawer</span>
+                <kbd>1 / Ctrl+b</kbd>
+              </div>
+              <div class="key-digest-row">
+                <span>Show / hide Bookmarks panel</span>
+                <kbd>B</kbd>
+              </div>
+              <div class="key-digest-row">
+                <span>Seek ±5s · Fine ±1s · Frame ±1</span>
+                <kbd>h/l · H/L · ,/.</kbd>
+              </div>
+              <div class="key-digest-row">
+                <span>Speed ±10% · Reset 1.00x</span>
+                <kbd>[ / ] · Bksp</kbd>
+              </div>
+              <div class="key-digest-row">
+                <span>Save speed to active bookmark</span>
+                <kbd>s</kbd>
+              </div>
+              <div class="key-digest-row">
+                <span>Loop In / Out / Save Bookmark</span>
+                <kbd>i / o / b</kbd>
+              </div>
+              <div class="key-digest-row">
+                <span>Breath rest -1s / +1s (0–30s)</span>
+                <kbd>r / R</kbd>
+              </div>
+              <div class="key-digest-row">
+                <span>Context-aware cheat sheet</span>
+                <kbd>F1 / ?</kbd>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="storage" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Git-friendly XDG config, disposable media cache.</h2>
+          <p>
+            TabMaster 2000 follows the POSIX XDG Base Directory Specification so your YouTube URLs, folders, and bookmark speeds
+            commit cleanly in dotfiles while heavy video binaries stay in local cache.
+          </p>
+        </div>
+
+        <div class="xdg-grid">
+          <div class="xdg-pane">
+            <div class="xdg-head">
+              <h3>Library &amp; Bookmarks Metadata</h3>
+              <span class="status-badge status-ok">GIT-TRACKABLE</span>
+            </div>
+            <code class="xdg-path">~/.config/tabmaster-2000/library.json</code>
+            <p>
+              Plain formatted JSON holding song metadata, folders, <code>last_speed</code>, A–B ranges, and per-bookmark rest intervals.
+              Override with <code>--config-dir</code> or <code>TABMASTER_CONFIG_DIR</code>.
+            </p>
+          </div>
+
+          <div class="xdg-pane">
+            <div class="xdg-head">
+              <h3>On-Demand Video Cache</h3>
+              <span class="status-badge status-local">RE-DOWNLOADABLE</span>
+            </div>
+            <code class="xdg-path">~/.cache/tabmaster-2000/videos/&lt;folder&gt;/&lt;id&gt;.mp4</code>
+            <p>
+              Videos fetch via <code>yt-dlp</code> only when you play or press <code>d</code>, keeping checkouts lightweight on every machine.
+              Override with <code>--cache-dir</code> or <code>TABMASTER_CACHE_DIR</code>.
+            </p>
+          </div>
+        </div>
+
+        <div id="install" class="install-box">
+          <div class="install-box-head">
+            <span>Build &amp; Run from Source (Linux &amp; macOS)</span>
+            <button class="copy-btn" type="button" data-copy-target="install-script">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="copy-label">Copy</span>
+            </button>
+          </div>
+          <pre><code id="install-script"># Requires Odin, SDL3, libmpv-dev, yt-dlp, ffmpeg, and sibling vinland-ui
+git clone https://github.com/WilsonNet/vinland-ui
+git clone https://github.com/WilsonNet/tabmaster-2000
+cd tabmaster-2000
+./build.sh
+./build/tabmaster-2000</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>TabMaster 2000 — Built with Odin, <a href="https://github.com/WilsonNet/vinland-ui">vinland-ui</a>, libmpv, and yt-dlp.</span>
+      <div class="footer-links">
+        <a href="docs/workflow.html">Workflow</a>
+        <a href="docs/shortcuts.html">Shortcuts</a>
+        <a href="docs/storage.html">Storage</a>
+        <a href="https://github.com/WilsonNet/tabmaster-2000">Source on GitHub</a>
+        <a href="https://github.com/WilsonNet/tabmaster-2000/blob/main/LICENSE">GPL-3.0</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

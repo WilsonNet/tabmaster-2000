@@ -13,9 +13,18 @@ TabMaster 2000 is tuned for practicing an instrument while sitting next to an ed
    - **2-Row Transport Deck** (Playback + Loop on Row 1; Speed + Rest on Row 2)
    - **Bookmarks List** directly below the controls (press `B` to hide and expand the video stage)
    - **Inward Library Drawer** (`1` or `Ctrl+b`) slides over the left edge only when picking/adding videos
+
+![1/3 Monitor Split Practice Mode](media/split-practice.png)
+
+![Docked Breath Rest Countdown Banner](media/split-breath.png)
+
+![Inward Library Drawer over Video](media/split-library-drawer.png)
+
 2. **Wide Desktop (`>= 960px`):**
    - Full-height `flex-1` Video Stage + single-row Transport Deck on the left
    - Hideable `336px` Bookmarks sidebar on the right (`B` hides it to give the video 100% width)
+
+![Wide Desktop 1280x760 Layout](media/wide-desktop.png)
 
 ---
 
