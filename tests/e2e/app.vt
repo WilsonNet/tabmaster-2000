@@ -117,3 +117,12 @@ test "ultra-narrow 440x780 and wide 1280x800 adaptation"
   expect-text "Lib [1] · 2"
   expect-text "Bookmarks"
   screenshot wide_1280
+
+  # Hide Bookmarks sidebar with B, then restore with B
+  type "B"
+  wait 3
+  expect-no-text "Intro Arpeggio"
+  screenshot wide_1280_no_bookmarks
+  type "B"
+  wait 3
+  expect-text "Intro Arpeggio"

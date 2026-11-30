@@ -161,7 +161,7 @@ A compact, keyboard-first vertical console tuned for a **1/3-monitor desktop spl
   3. **Practice Loop Ruler (`68px`):** Three-lane SDF `ui.canvas` (saved bookmark spans, scrub timeline + A-B loop bracket + playhead, coral breath drain bar).
   4. **Compact 2-Row Transport Deck:** Row 1 holds `Play`/`Pause`, `-5s`, `+5s`, `Loop [t]`, `Single/Cycle [T]`, and `Mute`; Row 2 holds `Speed [ ] 1x` on the left and `Rest r- 5s R+` on the right.
   5. **Bookmarks List (`min-h-0 flex-1`):** Inline `A [i]` / `B [o]` / `Clr` / `+ [b]` header over a scrollable bookmark list (`1-row` at `480–959px`, `2-row` below `480px`).
-- **Wide Desktop Adaptation (`>= 960px`):** Promotes Bookmarks to a `336px` right column beside the full-height `flex-1` Video Stage and merges all transport controls onto a single `50px` row.
+- **Wide Desktop Adaptation (`>= 960px`):** Promotes Bookmarks to a hideable `336px` right column (`B` toggles visibility) beside the full-height `flex-1` Video Stage and merges all transport controls onto a single `50px` row. Hiding Bookmarks in either layout lets the Video Stage expand to fill all available space.
 - **Inward Library Drawer (`1` / `Ctrl+b`):** Slides inward (`320px`, `max-w-[88%]`) between the top bar and status bar over a `60%` scrim when browsing, searching (`/`), filtering (`f`), adding (`a`), or downloading (`d`/`Enter`) videos, then auto-closes on selection so the video returns to full width.
 
 ## Elevation & Depth

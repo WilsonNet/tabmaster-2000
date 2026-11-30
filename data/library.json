@@ -19,6 +19,14 @@
           "end_sec": 113.53333333333333,
           "speed": 0.5,
           "interval_sec": 5.0
+        },
+        {
+          "id": "bm-2-1229",
+          "label": "Parte do Demônio",
+          "start_sec": 122.89999999999999,
+          "end_sec": 128.9,
+          "speed": 0.5,
+          "interval_sec": 5.0
         }
       ]
     }

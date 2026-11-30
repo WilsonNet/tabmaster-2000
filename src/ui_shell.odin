@@ -101,7 +101,7 @@ build_ui :: proc(a: ^app.App) {
 		render_top_bar(a)
 
 		if is_wide {
-			// Wide desktop: Player stage + controls on left, Bookmarks rail on right
+			// Wide desktop: Player stage + controls on left, hideable Bookmarks rail on right
 			if ui.div("flex min-h-0 flex-1 bg-canvas") {
 				if ui.div("flex min-w-0 flex-1 flex-col") {
 					render_video_stage(a, true)
@@ -111,18 +111,22 @@ build_ui :: proc(a: ^app.App) {
 					render_loop_ruler_bar()
 					render_transport_deck(true, false)
 				}
-				render_bookmarks_panel(true, false)
+				if s.bookmarks_open {
+					render_bookmarks_panel(true, false)
+				}
 			}
 		} else {
-			// Compact 1/3 split: Video -> Breath -> Ruler -> 2-Row Controls -> Bookmarks under video
+			// Compact 1/3 split: Video -> Breath -> Ruler -> 2-Row Controls -> hideable Bookmarks
 			if ui.div("flex min-h-0 flex-1 flex-col bg-canvas") {
-				render_video_stage(a, false)
+				render_video_stage(a, !s.bookmarks_open)
 				if s.player.loop.phase == .Breathing {
 					render_breath_banner()
 				}
 				render_loop_ruler_bar()
 				render_transport_deck(false, is_narrow)
-				render_bookmarks_panel(false, is_narrow)
+				if s.bookmarks_open {
+					render_bookmarks_panel(false, is_narrow)
+				}
 			}
 		}
 
@@ -174,6 +178,14 @@ render_top_bar :: proc(a: ^app.App) {
 				}
 			}
 
+			bm_cls := ui.cx(
+				"whitespace-nowrap rounded px-2 py-1 font-mono text-[11px] font-medium ring-1 transition-colors",
+				s.bookmarks_open ? "bg-surface text-ink ring-border hover:ring-accent/50" : "bg-canvas text-ink-muted ring-border hover:text-ink",
+			)
+			if ui.button("Bm [B]", bm_cls) {
+				set_bookmarks_open(!s.bookmarks_open)
+			}
+
 			if ui.button("F1 Help", "whitespace-nowrap rounded bg-surface-hi px-2 py-1 font-mono text-[11px] font-medium text-ink ring-1 ring-border hover:ring-accent/50") {
 				s.modal = s.modal == .Help ? .None : .Help
 			}
@@ -181,16 +193,16 @@ render_top_bar :: proc(a: ^app.App) {
 	}
 }
 
-render_video_stage :: proc(a: ^app.App, is_wide: bool) {
+render_video_stage :: proc(a: ^app.App, expand_stage: bool) {
 	v := active_video_ptr()
 	focused := s.pane == .Player && !s.library_open
 	stage_cls := ui.cx(
-		is_wide ? "relative flex min-h-0 flex-1 w-full items-center justify-center bg-stage p-2" : "relative flex w-full shrink-0 items-center justify-center bg-stage",
+		expand_stage ? "relative flex min-h-0 flex-1 w-full items-center justify-center bg-stage p-2" : "relative flex w-full shrink-0 items-center justify-center bg-stage",
 		focused ? "ring-1 ring-inset ring-accent/40" : "",
 	)
 
 	if ui.div(stage_cls) {
-		if !is_wide {
+		if !expand_stage {
 			stage_h := clamp(a.logical.x * 9.0 / 16.0, 220.0, max(230.0, a.logical.y * 0.48))
 			ui.style().height = ui.px(stage_h)
 		}

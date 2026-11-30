@@ -92,6 +92,7 @@ main :: proc() {
 			s.last_tick_ns = sdl.GetTicksNS()
 
 			// Auto-select first video and start directly on video + bookmarks (open drawer only when empty)
+			s.bookmarks_open = true
 			if len(s.lib.videos) > 0 {
 				s.library_open = false
 				s.pane = .Bookmarks
@@ -161,6 +162,7 @@ handle_control_command :: proc(a: ^app.App, cmd: string, args: map[string]string
 		strings.write_string(&sb, "{")
 		fmt.sbprintf(&sb, `"pane":"%s",`, pane_label(s.pane))
 		fmt.sbprintf(&sb, `"library_open":%s,`, s.library_open ? "true" : "false")
+		fmt.sbprintf(&sb, `"bookmarks_open":%s,`, s.bookmarks_open ? "true" : "false")
 		fmt.sbprintf(&sb, `"modal":"%v",`, s.modal)
 		fmt.sbprintf(&sb, `"video_count":%d,`, len(s.lib.videos))
 		fmt.sbprintf(&sb, `"active_video":`)

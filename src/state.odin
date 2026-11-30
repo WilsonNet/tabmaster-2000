@@ -34,6 +34,7 @@ App_State :: struct {
 
 	pane:             Pane,
 	library_open:     bool,
+	bookmarks_open:   bool,
 	modal:            Modal,
 	want_modal_focus: bool,
 
@@ -329,7 +330,14 @@ set_library_open :: proc(open: bool) {
 	} else {
 		s.search_active = false
 		if s.pane == .Library {
-			s.pane = .Bookmarks
+			s.pane = s.bookmarks_open ? .Bookmarks : .Player
 		}
+	}
+}
+
+set_bookmarks_open :: proc(open: bool) {
+	s.bookmarks_open = open
+	if !open && s.pane == .Bookmarks {
+		s.pane = .Player
 	}
 }

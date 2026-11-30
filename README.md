@@ -52,6 +52,7 @@ Press **`F1`** or **`?`** inside the app for the live context-aware cheat sheet.
 | Key | Action |
 |---|---|
 | `1` / `Ctrl+b` | Toggle inward **Library** drawer over the video |
+| `B` | Show / hide the **Bookmarks** panel (sidebar or bottom list) |
 | `2` / `3` | Focus **Player** / **Bookmarks** pane |
 | `Ctrl+h` / `Ctrl+l` or `Tab` | Switch focus between Player and Bookmarks |
 | `/` | Open Library drawer and search by title, channel, or folder |

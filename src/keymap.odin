@@ -64,6 +64,7 @@ SHORTCUT_DOCS := [?]Shortcut_Doc{
 
 	// Global Vim navigation
 	{keys = "1 / Ctrl+b", desc = "Toggle inward Library drawer over video", scope = .Global},
+	{keys = "B", desc = "Show / hide Bookmarks panel", scope = .Global},
 	{keys = "2 / 3", desc = "Focus Player / Bookmarks pane", scope = .Global},
 	{keys = "Ctrl+h / l", desc = "Cycle focus (or Tab)", scope = .Global},
 	{keys = "F1 / ?", desc = "Toggle this context-aware shortcut help", scope = .Global},
@@ -307,7 +308,15 @@ adjust_rest_interval :: proc(delta: f64) {
 
 cycle_pane :: proc(dir: int) {
 	if !s.library_open {
+		if !s.bookmarks_open {
+			s.pane = .Player
+			return
+		}
 		s.pane = s.pane == .Bookmarks ? .Player : .Bookmarks
+		return
+	}
+	if !s.bookmarks_open {
+		s.pane = s.pane == .Library ? .Player : .Library
 		return
 	}
 	order := [?]Pane{.Library, .Player, .Bookmarks}
@@ -352,7 +361,12 @@ handle_action_rune :: proc(a: ^app.App, r: rune) -> bool {
 		return true
 	case '3':
 		set_library_open(false)
+		s.bookmarks_open = true
 		s.pane = .Bookmarks
+		return true
+	case 'B':
+		set_bookmarks_open(!s.bookmarks_open)
+		set_toast(s.bookmarks_open ? "Bookmarks shown" : "Bookmarks hidden")
 		return true
 	case '/':
 		set_library_open(true)
