@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Song Library, Offline Videos &amp; Backups — TabMaster 2000</title>
+  <meta name="description" content="Where TabMaster 2000 saves your songs, section bookmarks, tempos, and offline videos, plus how to sync your practice library across computers." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0e0f12" />
+  <link rel="canonical" href="https://wilsonnet.github.io/tabmaster-2000/docs/storage.html" />
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg" />
+  <link rel="icon" type="image/png" href="../assets/logo.png" />
+  <link rel="preload" as="font" type="font/woff2" href="../fonts/inter-latin.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="../fonts/ibm-plex-mono-500-latin.woff2" crossorigin />
+  <meta property="og:site_name" content="TabMaster 2000" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://wilsonnet.github.io/tabmaster-2000/docs/storage.html" />
+  <meta property="og:title" content="Song Library, Offline Videos &amp; Backups — TabMaster 2000" />
+  <meta property="og:description" content="Where TabMaster 2000 saves your songs, section bookmarks, tempos, and offline videos, plus how to sync your practice library across computers." />
+  <meta property="og:image" content="https://wilsonnet.github.io/tabmaster-2000/media/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Song Library, Offline Videos &amp; Backups — TabMaster 2000" />
+  <meta name="twitter:description" content="Where TabMaster 2000 saves your songs, section bookmarks, tempos, and offline videos, plus how to sync your practice library across computers." />
+  <meta name="twitter:image" content="https://wilsonnet.github.io/tabmaster-2000/media/og-card.png" />
+  <link rel="stylesheet" href="../styles.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "Song Library, Offline Videos & Backups",
+      "description": "Where TabMaster 2000 saves your songs, section bookmarks, tempos, and offline videos, plus how to sync your practice library across computers.",
+      "url": "https://wilsonnet.github.io/tabmaster-2000/docs/storage.html",
+      "image": "https://wilsonnet.github.io/tabmaster-2000/media/og-card.png",
+      "dateModified": "2026-11-30",
+      "isPartOf": {
+        "@type": "SoftwareApplication",
+        "name": "TabMaster 2000",
+        "url": "https://wilsonnet.github.io/tabmaster-2000/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "TabMaster 2000",
+          "item": "https://wilsonnet.github.io/tabmaster-2000/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://wilsonnet.github.io/tabmaster-2000/docs/workflow.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Song Library, Offline Videos & Backups",
+          "item": "https://wilsonnet.github.io/tabmaster-2000/docs/storage.html"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="../">
+        <img src="../assets/logo.svg" alt="TabMaster 2000 logo" width="28" height="28" decoding="async" />
+        <span>TabMaster 2000</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a class="nav-link" href="../#captures">In Action</a>
+        <a class="nav-link" href="../#loop-engine">Practice Loop</a>
+        <a class="nav-link" href="../#library">Song Library</a>
+        <a class="nav-link is-active" href="workflow.html">Guides</a>
+        <a class="nav-link " href="shortcuts.html">Shortcuts</a>
+      </nav>
+      <div class="masthead-actions">
+        <a class="btn btn-surface btn-sm" href="https://github.com/WilsonNet/tabmaster-2000">GitHub</a>
+        <a class="btn btn-primary btn-sm" href="../#get-started">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="docs-shell">
+    <aside class="docs-sidebar" aria-label="Documentation Navigation">
+      <p class="docs-nav-title">GUIDES</p>
+      <ul class="docs-nav-list">
+        <li><a class="" href="workflow.html">Practice Workflow &amp; Split Layout</a></li><li><a class="" href="shortcuts.html">Keyboard Shortcuts</a></li><li><a class="is-current" href="storage.html">Song Library, Offline Videos &amp; Backups</a></li>
+      </ul>
+      <p class="docs-nav-title">ON THIS PAGE</p>
+      <ul class="docs-nav-list docs-toc-list">
+        <li><a href="#default-locations">Default Locations</a></li><li><a href="#environment-variables-cli-overrides">Environment Variables &amp; CLI Overrides</a></li><li><a href="#tracking-libraryjson-in-git-dotfiles-pattern">Tracking library.json in Git (Dotfiles Pattern)</a></li><li><a href="#libraryjson-schema">library.json Schema</a></li>
+      </ul>
+    </aside>
+
+    <article class="docs-article">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../">TabMaster 2000</a>
+        <span aria-hidden="true">/</span>
+        <a href="workflow.html">Guides</a>
+        <span aria-hidden="true">/</span>
+        <span>Song Library, Offline Videos &amp; Backups</span>
+      </nav>
+      <h1 id="storage-posix-xdg-layout">Storage &amp; POSIX XDG Layout</h1>
+<p>TabMaster 2000 follows the <strong>XDG Base Directory Specification</strong> so your git-tracked practice metadata and your downloaded YouTube video binaries never mix inside a source checkout.</p>
+<hr />
+<h2 id="default-locations">Default Locations</h2>
+<div class="table-wrap"><table><thead><tr><th>What</th><th>Default Path</th><th>Purpose</th><th>Git-friendly?</th></tr></thead><tbody><tr><td>Library &amp; Bookmarks</td><td><code>~/.config/tabmaster-2000/library.json</code></td><td>YouTube URLs, folders, last speeds, A-B bookmarks, rest intervals</td><td><strong>Yes</strong> (plain formatted JSON)</td></tr><tr><td>Video Binaries</td><td><code>~/.cache/tabmaster-2000/videos/&lt;folder&gt;/&lt;id&gt;.mp4</code></td><td>Downloaded media fetched on demand via <code>yt-dlp</code></td><td><strong>No</strong> (local cache only)</td></tr></tbody></table></div>
+<p>A starter example library lives in <a href="https://github.com/WilsonNet/tabmaster-2000/blob/main/examples/library.json"><code>examples/library.json</code></a>.</p>
+<hr />
+<h2 id="environment-variables-cli-overrides">Environment Variables &amp; CLI Overrides</h2>
+<p>Resolution priority (highest first):</p>
+<h3 id="config-directory-libraryjson">Config Directory (<code>library.json</code>)</h3>
+<ol><li><code>--config-dir &lt;path&gt;</code> CLI flag</li><li><code>--data &lt;path&gt;</code> CLI flag (sets both config &amp; cache dirs — useful for isolated testing)</li><li><code>TABMASTER_CONFIG_DIR</code> environment variable</li><li><code>$XDG_CONFIG_HOME/tabmaster-2000</code></li><li><code>$HOME/.config/tabmaster-2000</code></li></ol>
+<h3 id="cache-directory-videosfolderidmp4">Cache Directory (<code>videos/&lt;folder&gt;/&lt;id&gt;.mp4</code>)</h3>
+<ol><li><code>--cache-dir &lt;path&gt;</code> CLI flag</li><li><code>--data &lt;path&gt;</code> CLI flag</li><li><code>TABMASTER_CACHE_DIR</code> environment variable</li><li><code>$XDG_CACHE_HOME/tabmaster-2000</code></li><li><code>$HOME/.cache/tabmaster-2000</code></li></ol>
+<h3 id="seeding">Seeding</h3>
+<p>Pass <code>--seed &lt;dir&gt;</code> alongside <code>--config-dir</code> / <code>--cache-dir</code> (or <code>--data</code>) to copy <code>&lt;dir&gt;/library.json</code> and symlink <code>&lt;dir&gt;/videos</code> if the target directories are empty.</p>
+<hr />
+<h2 id="tracking-libraryjson-in-git-dotfiles-pattern">Tracking <code>library.json</code> in Git (Dotfiles Pattern)</h2>
+<p>Because <code>~/.config/tabmaster-2000/library.json</code> contains only text metadata (no <code>.mp4</code>/<code>.mkv</code>/<code>.webm</code> binaries), you can version-control your entire guitar practice library in a dotfiles repo or standalone git repo:</p>
+<div class="code-block"><div class="code-block-bar"><span>bash</span><button class="copy-btn" type="button" data-copy-target="doc-code-1"><span class="copy-label">Copy</span></button></div><pre><code id="doc-code-1">cd ~/.config/tabmaster-2000
+git init -b main
+git add library.json
+git commit -m &quot;chore: initial tab library&quot;</code></pre></div>
+<p>When setting up a new machine, clone <code>~/.config/tabmaster-2000</code>, launch <code>tabmaster-2000</code>, open the Library drawer (<code>1</code>), and press <code>Enter</code> or <code>d</code> on any video to re-download it into <code>~/.cache/tabmaster-2000/videos/</code> on demand.</p>
+<hr />
+<h2 id="libraryjson-schema"><code>library.json</code> Schema</h2>
+<div class="code-block"><div class="code-block-bar"><span>json</span><button class="copy-btn" type="button" data-copy-target="doc-code-2"><span class="copy-label">Copy</span></button></div><pre><code id="doc-code-2">{
+  &quot;version&quot;: 1,
+  &quot;default_loop_interval_sec&quot;: 5.0,
+  &quot;videos&quot;: [
+    {
+      &quot;id&quot;: &quot;-lYZ1sqtD-Q&quot;,
+      &quot;url&quot;: &quot;https://www.youtube.com/watch?v=-lYZ1sqtD-Q&quot;,
+      &quot;title&quot;: &quot;Undone (The Sweater Song) Weezer Cover / Guitar Tab / Lesson / Tutorial&quot;,
+      &quot;channel&quot;: &quot;Egor5287 Archive&quot;,
+      &quot;duration_sec&quot;: 212.0,
+      &quot;folder&quot;: &quot;weezer&quot;,
+      &quot;last_speed&quot;: 0.75,
+      &quot;last_pos_sec&quot;: 0.0,
+      &quot;bookmarks&quot;: [
+        {
+          &quot;id&quot;: &quot;bm-intro&quot;,
+          &quot;label&quot;: &quot;Intro Arpeggio&quot;,
+          &quot;start_sec&quot;: 4.0,
+          &quot;end_sec&quot;: 24.0,
+          &quot;speed&quot;: 0.75,
+          &quot;interval_sec&quot;: -1.0
+        }
+      ]
+    }
+  ]
+}</code></pre></div>
+<ul><li><code>interval_sec: -1.0</code> inherits <code>default_loop_interval_sec</code> (<code>5.0s</code>); any value <code>&gt;= 0</code> overrides the rest pause for that specific bookmark.</li><li><code>folder</code> is sanitized to lowercase path-safe slugs (<code>inbox</code> by default) and determines <code>&lt;cache_dir&gt;/videos/&lt;folder&gt;/&lt;id&gt;.mp4</code>.</li></ul>
+      <nav class="doc-pager" aria-label="Document pagination">
+        <a class="pager-link" href="shortcuts.html"><span class="pager-dir">Previous</span><span class="pager-title">&larr; Keyboard Shortcuts</span></a>
+        <div></div>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>TabMaster 2000 Guides — Free, open-source guitar tab practice player (<a href="https://github.com/WilsonNet/tabmaster-2000/blob/main/LICENSE">GPL-3.0</a>).</span>
+      <div class="footer-links">
+        <a href="../">Home</a>
+        <a href="workflow.html">Practice Guide</a>
+        <a href="shortcuts.html">Shortcuts</a>
+        <a href="storage.html">Storage &amp; Backup</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../app.js" defer></script>
+</body>
+</html>

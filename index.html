@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TabMaster 2000 — Slow Down &amp; Loop YouTube Guitar Tabs Hands-Free</title>
+  <meta name="description" content="Free desktop practice player for guitarists and musicians. Slow down YouTube tab videos without changing pitch, loop tricky riffs with breath rests, and save your tempo per section." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0e0f12" />
+  <link rel="canonical" href="https://wilsonnet.github.io/tabmaster-2000/" />
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="preload" as="font" type="font/woff2" href="fonts/inter-latin.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="fonts/ibm-plex-mono-500-latin.woff2" crossorigin />
+  <meta property="og:site_name" content="TabMaster 2000" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://wilsonnet.github.io/tabmaster-2000/" />
+  <meta property="og:title" content="TabMaster 2000 — Slow Down &amp; Loop YouTube Guitar Tabs Hands-Free" />
+  <meta property="og:description" content="Slow down YouTube guitar tab videos at concert pitch, loop tough riffs with a rest countdown between takes, and save your practice speed per section." />
+  <meta property="og:image" content="https://wilsonnet.github.io/tabmaster-2000/media/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="TabMaster 2000 showing a guitar lesson looped with saved section tempos" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TabMaster 2000 — Slow Down &amp; Loop YouTube Guitar Tabs Hands-Free" />
+  <meta name="twitter:description" content="Slow down YouTube guitar tab videos at concert pitch, loop tough riffs with a rest countdown between takes, and save your tempo per section." />
+  <meta name="twitter:image" content="https://wilsonnet.github.io/tabmaster-2000/media/og-card.png" />
+  <meta name="twitter:image:alt" content="TabMaster 2000 showing a guitar lesson looped with saved section tempos" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "TabMaster 2000",
+        "url": "https://wilsonnet.github.io/tabmaster-2000/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Linux, macOS",
+        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+        "isAccessibleForFree": true,
+        "description": "Keyboard-driven desktop practice player for guitarists and instrumentalists to slow down YouTube tab videos without pitch shift, loop song sections with breath rest countdowns, and save tempos per section.",
+        "screenshot": "https://wilsonnet.github.io/tabmaster-2000/media/split-practice.png",
+        "softwareHelp": "https://wilsonnet.github.io/tabmaster-2000/docs/workflow.html",
+        "downloadUrl": "https://github.com/WilsonNet/tabmaster-2000",
+        "featureList": [
+          "Pitch-locked slow-down playback from 0.25x to 2.00x",
+          "A-B section looping with named bookmarks and per-section saved tempo",
+          "Configurable hands-free breath rest countdown between loop repetitions",
+          "Offline video caching for lag-free rewind, fine 1-second nudges, and frame stepping",
+          "Compact side-by-side layout and full-screen mode with hideable bookmarks"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "name": "TabMaster 2000 Source Code",
+        "codeRepository": "https://github.com/WilsonNet/tabmaster-2000",
+        "programmingLanguage": "Odin",
+        "license": "https://www.gnu.org/licenses/gpl-3.0.html"
+      },
+      {
+        "@type": "VideoObject",
+        "name": "TabMaster 2000 Practice Session Walkthrough",
+        "description": "Demonstration of slowing down a YouTube guitar tab video, saving the tempo onto a section bookmark, pausing for a breath rest countdown, and opening the song library.",
+        "thumbnailUrl": "https://wilsonnet.github.io/tabmaster-2000/media/demo-poster.png",
+        "contentUrl": "https://wilsonnet.github.io/tabmaster-2000/media/demo.mp4",
+        "uploadDate": "2026-11-30",
+        "duration": "PT11S"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="./">
+        <img src="assets/logo.svg" alt="TabMaster 2000 logo" width="28" height="28" decoding="async" />
+        <span>TabMaster 2000</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a class="nav-link" href="#captures">In Action</a>
+        <a class="nav-link" href="#loop-engine">Practice Loop</a>
+        <a class="nav-link" href="#library">Song Library</a>
+        <a class="nav-link" href="docs/workflow.html">Guides</a>
+        <a class="nav-link" href="docs/shortcuts.html">Shortcuts</a>
+      </nav>
+      <div class="masthead-actions">
+        <a class="btn btn-surface btn-sm" href="https://github.com/WilsonNet/tabmaster-2000">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          <span>GitHub</span>
+        </a>
+        <a class="btn btn-primary btn-sm" href="#get-started">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="workbench-band">
+      <div class="container workbench-grid">
+        <div class="bench-copy">
+          <h1>Loop and slow down YouTube guitar tabs—hands free.</h1>
+          <p class="bench-lead">
+            Stop taking your hands off the guitar just to drag a timeline bar. Add any YouTube tab video, slow tricky solos
+            down while keeping your tuning dead-on, loop any riff with a short pause to reset your hands, and save your tempo for every section.
+          </p>
+
+          <div class="bench-actions">
+            <a class="btn btn-primary" href="#get-started">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>Get Started Free</span>
+            </a>
+            <a class="btn btn-surface" href="docs/workflow.html">Practice Guide</a>
+            <a class="btn btn-surface" href="docs/shortcuts.html">Shortcut Sheet</a>
+          </div>
+
+          <div class="console-panel" aria-label="Interactive practice console simulator">
+            <div class="console-topbar">
+              <div class="console-song">
+                <span class="dot-cached" aria-hidden="true"></span>
+                <span>Undone (The Sweater Song) · Intro Arpeggio</span>
+              </div>
+              <div class="console-telemetry">
+                <span class="tel-pill">Time <strong id="tel-pos">00:12 / 03:32</strong></span>
+                <span class="tel-pill">Tempo <strong id="tel-speed">0.75x</strong></span>
+                <span class="tel-pill">Saved <strong id="tel-saved">0.75x</strong></span>
+                <span class="tel-pill tel-breath">Rest <strong id="tel-rest">5s</strong></span>
+                <span class="tel-pill"><strong id="tel-loop">Single [T]</strong></span>
+              </div>
+            </div>
+
+            <div class="ruler-strip">
+              <div class="ruler-meta">
+                <span>Looping A 00:04.0 — B 00:24.0</span>
+                <span>Click any key below or tap your keyboard</span>
+              </div>
+              <div class="ruler-track">
+                <div class="ruler-loop-span"></div>
+                <div id="ruler-playhead" class="ruler-playhead" style="left: 17.1%"></div>
+              </div>
+            </div>
+
+            <div class="keycap-grid">
+              <button class="keycap-btn" type="button" data-key-action="seek-back-5">
+                <kbd>h</kbd>
+                <span>Back 5s</span>
+              </button>
+              <button class="keycap-btn" type="button" data-key-action="seek-fwd-5">
+                <kbd>l</kbd>
+                <span>Forward 5s</span>
+              </button>
+              <button class="keycap-btn" type="button" data-key-action="seek-back-1">
+                <kbd>H</kbd>
+                <span>Nudge -1s</span>
+              </button>
+              <button class="keycap-btn" type="button" data-key-action="seek-fwd-1">
+                <kbd>L</kbd>
+                <span>Nudge +1s</span>
+              </button>
+              <button class="keycap-btn" type="button" data-key-action="speed-down">
+                <kbd>[</kbd>
+                <span>Slower -10%</span>
+              </button>
+              <button class="keycap-btn" type="button" data-key-action="speed-up">
+                <kbd>]</kbd>
+                <span>Faster +10%</span>
+              </button>
+              <button class="keycap-btn" type="button" data-key-action="save-speed">
+                <kbd>s</kbd>
+                <span>Save Tempo</span>
+              </button>
+              <button class="keycap-btn" type="button" data-key-action="rest-up">
+                <kbd>R</kbd>
+                <span>Rest +1s</span>
+              </button>
+            </div>
+
+            <div class="console-status">
+              <span id="console-toast">Looping 'Intro Arpeggio' at 0.75x (5s rest)</span>
+              <span class="console-hint">Press F1 in app for help</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="monitor-bezel" aria-label="TabMaster 2000 live practice session recording">
+          <div class="bezel-bar">
+            <span class="bezel-badge">SLIM SIDE-BY-SIDE</span>
+            <span>REAL PRACTICE SESSION</span>
+          </div>
+          <div class="bezel-video-wrap">
+            <video src="media/demo.mp4" poster="media/demo-poster.png" autoplay muted loop playsinline controls preload="auto" width="540" height="900">
+              Your browser does not support video playback; open <a href="media/demo.mp4">demo.mp4</a> directly.
+            </video>
+          </div>
+          <div class="bezel-caption">
+            <span>Slow riff &rarr; Save tempo <code>s</code> &rarr; Rest timer &rarr; Library</span>
+            <a href="media/demo.mp4">MP4</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="captures" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Fits neatly beside your chord charts—or fills the whole screen.</h2>
+          <p>
+            Park TabMaster 2000 on one side of your monitor beside lyrics or sheet music, slide your song list open only when picking a track,
+            or go full screen to blow up tiny tab numbers cleanly.
+          </p>
+        </div>
+
+        <div class="capture-tabs" role="tablist" aria-label="App views">
+          <button
+            class="pane-tab is-active"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            data-capture-tab
+            data-src="media/split-practice.png"
+            data-w="540"
+            data-h="900"
+            data-title="Slim Side-by-Side Practice View"
+            data-desc="Built to share your screen comfortably beside chord sheets, notes, or a DAW: crisp video stage on top, speed and loop controls in the middle, and clickable song sections underneath."
+            data-points="2::Jump straight to playback controls and rewind shortcuts||h / l::Rewind or skip 5s (hold Shift or H / L for 1s nudges)||s::Lock your current practice tempo onto the selected section">
+            <span>Side-by-Side</span>
+          </button>
+          <button
+            class="pane-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-capture-tab
+            data-src="media/split-breath.png"
+            data-w="540"
+            data-h="900"
+            data-title="Hands-Free Rest Countdown"
+            data-desc="Every time a loop reaches the end of the riff, playback jumps back to beat one, freezes on the opening chord so you can read the tab, and gives you a calm countdown to reset your fretting hand."
+            data-points="r / R::Set rest breaks anywhere from 0s to 30s between repeats||Space::Skip the countdown immediately and start the next take early||00:04.0::Keeps the very first notes visible on screen while you get ready">
+            <span>Rest Pause</span>
+          </button>
+          <button
+            class="pane-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-capture-tab
+            data-src="media/split-library-drawer.png"
+            data-w="540"
+            data-h="900"
+            data-title="Slide-In Song Library"
+            data-desc="Instead of shrinking your video all session, your saved songs and band folders tuck away out of sight and slide open only when you want to pick or add another tune."
+            data-points="1 / Ctrl+b::Open or close your song library with one keypress||a::Paste a YouTube link and sort it into a band or lesson folder||Enter::Download once for offline practice and start playing right away">
+            <span>Song Library</span>
+            <kbd>1</kbd>
+          </button>
+          <button
+            class="pane-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-capture-tab
+            data-src="media/split-help.png"
+            data-w="540"
+            data-h="900"
+            data-title="Built-In F1 Cheat Sheet"
+            data-desc="No need to memorize everything on day one. Press F1 or ? anytime to see the exact keys for whatever panel you are using right now."
+            data-points="F1 / ?::Shows the shortcuts tailored to Player, Song Library, or Sections||e::Rename any song section, tweak its tempo, or set a custom rest pause||Esc::Return straight to the riff without losing your place">
+            <span>Cheat Sheet</span>
+            <kbd>F1</kbd>
+          </button>
+          <button
+            class="pane-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-capture-tab
+            data-src="media/wide-desktop.png"
+            data-w="1280"
+            data-h="760"
+            data-title="Full-Width Studio Layout"
+            data-desc="Expand the window when you want a massive fretboard view. Section bookmarks snap neatly beside the video, and pressing B hides them so tabs span 100% of your screen."
+            data-points="B::Hide or bring back your section bookmarks panel anytime||3::Step up and down through Intro, Verse, Chorus, and Solo bookmarks||T::Switch from repeating one tough riff to playing through the whole song">
+            <span>Full Screen</span>
+            <kbd>B</kbd>
+          </button>
+        </div>
+
+        <div class="capture-stage">
+          <div class="capture-frame">
+            <img id="capture-image" src="media/split-practice.png" width="540" height="900" decoding="async" alt="TabMaster 2000 slim side-by-side practice view showing a guitar tab lesson" loading="lazy" />
+          </div>
+          <div class="capture-meta">
+            <h3 id="capture-title">Slim Side-by-Side Practice View</h3>
+            <p id="capture-desc">
+              Built to share your screen comfortably beside chord sheets, notes, or a DAW: crisp video stage on top,
+              speed and loop controls in the middle, and clickable song sections underneath.
+            </p>
+            <ul id="capture-points" class="capture-points">
+              <li><kbd>2</kbd><span>Jump straight to playback controls and rewind shortcuts</span></li>
+              <li><kbd>h / l</kbd><span>Rewind or skip 5s (hold Shift or H / L for 1s nudges)</span></li>
+              <li><kbd>s</kbd><span>Lock your current practice tempo onto the selected section</span></li>
+            </ul>
+            <a class="btn btn-surface btn-sm" href="docs/workflow.html">Open Practice Guide</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="loop-engine" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Master fast solos one bar and one tempo step at a time.</h2>
+          <p>
+            YouTube's browser player drops pitch quality when slowed down and forces you back to the mouse every 15 seconds.
+            TabMaster 2000 puts true concert-pitch slow-down and hands-free section looping under a handful of easy keys.
+          </p>
+        </div>
+
+        <div class="loop-architecture">
+          <div class="state-timeline">
+            <div class="timeline-track">
+              <div class="timeline-row is-amber">
+                <div class="phase-tag">MARK RIFF</div>
+                <div class="phase-body">
+                  <strong>Pin the exact beat where the lick starts</strong>
+                  <span>Skip back 5s (<code>h</code>), nudge 1s (<code>H</code>), or freeze frame-by-frame (<code>, / .</code>), then mark In (<code>i</code>), Out (<code>o</code>), and Save (<code>b</code>).</span>
+                </div>
+              </div>
+              <div class="timeline-row">
+                <div class="phase-tag">SLOW DOWN</div>
+                <div class="phase-body">
+                  <strong>Keep standard tuning at 0.55x or 0.75x speed</strong>
+                  <span>Step tempo down in clean 10% increments with <code>[</code> or <code>]</code> without flat audio, then tap <code>s</code> to save your new speed right onto the riff.</span>
+                </div>
+              </div>
+              <div class="timeline-row is-breath">
+                <div class="phase-tag">REST 5.0s</div>
+                <div class="phase-body">
+                  <strong>Breathe and reset before the next take</strong>
+                  <span>When a loop wraps, playback pauses on the opening tab frame for your rest timer (<code>r/R</code>) so your hands start cleanly on beat one—or tap <code>Space</code> to jump straight back in.</span>
+                </div>
+              </div>
+              <div class="timeline-row">
+                <div class="phase-tag">PLAY THROUGH</div>
+                <div class="phase-body">
+                  <strong>Link sections together with their own speeds</strong>
+                  <span>Flip <code>T</code> to walk automatically from <em>Intro Arpeggio</em> (0.75x) through <em>Main Riff</em> (0.85x) and <em>Chorus</em> (0.90x) in one continuous pass.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-digest">
+            <div class="key-digest-head">
+              <span>Keys You Learn in Two Minutes</span>
+              <a href="docs/shortcuts.html">Full cheat sheet &rarr;</a>
+            </div>
+            <div class="key-digest-list">
+              <div class="key-digest-row">
+                <span>Open / hide your song library</span>
+                <kbd>1 / Ctrl+b</kbd>
+              </div>
+              <div class="key-digest-row">
+                <span>Show / hide section bookmarks</span>
+                <kbd>B</kbd>
+              </div>
+              <div class="key-digest-row">
+                <span>Rewind/skip 5s · 1s · 1 frame</span>
+                <kbd>h/l · H/L · ,/.</kbd>
+              </div>
+              <div class="key-digest-row">
+                <span>Slower / faster 10% · Full speed</span>
+                <kbd>[ / ] · Bksp</kbd>
+              </div>
+              <div class="key-digest-row">
+                <span>Save current tempo to this section</span>
+                <kbd>s</kbd>
+              </div>
+              <div class="key-digest-row">
+                <span>Set start, set end, save bookmark</span>
+                <kbd>i / o / b</kbd>
+              </div>
+              <div class="key-digest-row">
+                <span>Shorter / longer rest break (0–30s)</span>
+                <kbd>r / R</kbd>
+              </div>
+              <div class="key-digest-row">
+                <span>Open in-app key guide</span>
+                <kbd>F1 / ?</kbd>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="library" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Offline playback, zero ads, and your tempos saved forever.</h2>
+          <p>
+            Save a YouTube lesson once and play it smoothly with instant rewinding, no mid-roll ads, and no buffering.
+            Your song folders, looped sections, and target tempos live cleanly on disk so backing them up or moving to another computer takes seconds.
+          </p>
+        </div>
+
+        <div class="xdg-grid">
+          <div class="xdg-pane">
+            <div class="xdg-head">
+              <h3>Your Practice Notebook</h3>
+              <span class="status-badge status-ok">EASY BACKUP</span>
+            </div>
+            <code class="xdg-path">~/.config/tabmaster-2000/library.json</code>
+            <p>
+              Stores your YouTube links, artist folders, looped bars, rest times, and saved practice tempos in one tiny file.
+              See the <a href="docs/storage.html">Storage &amp; Backup Guide</a> to sync across machines.
+            </p>
+          </div>
+
+          <div class="xdg-pane">
+            <div class="xdg-head">
+              <h3>Offline Video Library</h3>
+              <span class="status-badge status-local">NO ADS · NO LAG</span>
+            </div>
+            <code class="xdg-path">~/.cache/tabmaster-2000/videos/&lt;folder&gt;/&lt;id&gt;.mp4</code>
+            <p>
+              Videos download automatically the first time you play or save a lesson—keeping scrubbing razor-sharp even offline and letting you re-fetch on any new computer with one key.
+            </p>
+          </div>
+        </div>
+
+        <div id="get-started" class="install-box">
+          <div class="install-box-head">
+            <span>Install &amp; Build from Source (Free, GPL-3.0 · Linux &amp; macOS)</span>
+            <button class="copy-btn" type="button" data-copy-target="install-script">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="copy-label">Copy</span>
+            </button>
+          </div>
+          <pre><code id="install-script"># Requires Odin, SDL3, libmpv-dev, yt-dlp, and ffmpeg installed on your machine
+git clone https://github.com/WilsonNet/vinland-ui
+git clone https://github.com/WilsonNet/tabmaster-2000
+cd tabmaster-2000
+./build.sh
+./build/tabmaster-2000</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>TabMaster 2000 — Free, open-source guitar tab practice player (<a href="https://github.com/WilsonNet/tabmaster-2000/blob/main/LICENSE">GPL-3.0</a>).</span>
+      <div class="footer-links">
+        <a href="docs/workflow.html">Practice Guide</a>
+        <a href="docs/shortcuts.html">Shortcuts</a>
+        <a href="docs/storage.html">Storage &amp; Backup</a>
+        <a href="https://github.com/WilsonNet/tabmaster-2000">GitHub</a>
+        <a href="https://github.com/WilsonNet/tabmaster-2000/blob/main/LICENSE">License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

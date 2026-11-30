@@ -1,0 +1,17 @@
+# TabMaster 2000
+
+> Free, GPL-3.0 open-source desktop practice player for guitarists and musicians practicing YouTube tab videos.
+
+- Website: https://wilsonnet.github.io/tabmaster-2000/
+- Practice Guide: https://wilsonnet.github.io/tabmaster-2000/docs/workflow.html
+- Keyboard Shortcuts: https://wilsonnet.github.io/tabmaster-2000/docs/shortcuts.html
+- Song Library & Backups: https://wilsonnet.github.io/tabmaster-2000/docs/storage.html
+- GitHub Repository: https://github.com/WilsonNet/tabmaster-2000
+
+## Core Capabilities
+- Pitch-locked slow-down playback from 0.25x to 2.00x speed
+- Named A-B section loops with per-bookmark saved tempo
+- Breath rest countdown banner that pauses cleanly below the video frame between reps
+- Keyboard-driven rewind (5s / 1s / 1 frame) so musicians keep hands on the instrument
+- Slim side-by-side layout and full-screen layout with hideable bookmarks
+- Local offline video caching and git-friendly JSON song library
