@@ -1,16 +1,30 @@
 app ../../build/tabmaster-2000 --data {test}/data --seed tmp/seed
-size 1440x900
+size 540x900
 baselines tmp/baselines
 
-test "playback, speed, bookmarks, and breath countdown"
+test "1/3 split playback, compact controls, bookmarks under video, breath banner"
   wait 25
-  expect-text "TABMASTER 2000"
+  expect-text "Lib [1] · 2"
   expect-text "Intro Arpeggio"
   expect-text "Main Riff & Verse"
+  expect-no-text "Cloud Lesson"
   expect-frame-ms 60
 
-  # Switch to Player pane and step speed down
+  # Switch to Player focus, test speed & Vim seek (h/l 5s, H/L 1s, ,/. 1f)
   type "2"
+  type "l"
+  expect-text "Seek +5s"
+  type "h"
+  expect-text "Seek -5s"
+  type "L"
+  expect-text "Seek +1s"
+  type "H"
+  expect-text "Seek -1s"
+  type "."
+  expect-text "Frame +1"
+  type ","
+  expect-text "Frame -1"
+
   type "["
   expect-text "0.90x"
   type "["
@@ -18,12 +32,16 @@ test "playback, speed, bookmarks, and breath countdown"
   key backspace
   expect-text "1.00x"
 
-  # Set A and B and save as named bookmark
+  # Set A and B and save as named bookmark + test t/T loop toggles
   raw {"cmd":"set-pos","sec":"1.0"}
   type "i"
   raw {"cmd":"set-pos","sec":"4.0"}
   type "o"
-  expect-text "Loop ON [l]"
+  expect-text "Loop ON [t]"
+  type "T"
+  expect-text "Cycle [T]"
+  type "T"
+  expect-text "Single [T]"
   type "b"
   expect-text "Save Practice Bookmark"
   key enter
@@ -36,66 +54,66 @@ test "playback, speed, bookmarks, and breath countdown"
   type "r"
   expect-text "5s"
 
-  # Trigger Breath Countdown between loops
+  # Trigger Breath Countdown docked below video
   raw {"cmd":"trigger-breath"}
   wait 4
   expect-text "BREATHE · HANDS READY"
-  expect-text "Start Now [Space]"
-  screenshot player_breath
+  expect-text "Go [Spc]"
+  screenshot split_540_breath
 
   # Skip breath with Space
   key space
   wait 3
   expect-no-text "BREATHE · HANDS READY"
-  screenshot player_active
+  screenshot split_540_active
 
-test "context-aware F1 help across panes"
+test "inward library drawer and context-aware F1 help"
   wait 15
-  # Library context
+  # Press 1 to open inward Library drawer over the video
   type "1"
+  wait 3
+  expect-text "Cloud Lesson"
+  screenshot split_540_library_drawer
+
+  # F1 help in Library context
   key f1
   expect-text "CONTEXT: LIBRARY"
   expect-text "Active Pane: LIBRARY"
-  expect-text "Download selected video via yt-dlp"
   key escape
   expect-no-text "CONTEXT: LIBRARY"
 
-  # Bookmarks context
-  type "3"
-  key f1
-  expect-text "CONTEXT: BOOKMARKS"
-  expect-text "Active Pane: BOOKMARKS"
-  expect-text "Edit bookmark label, speed, or rest interval"
-  screenshot help_bookmarks
-  key f1
-  expect-no-text "CONTEXT: BOOKMARKS"
-
-  # Player context
-  type "2"
-  key f1
-  expect-text "CONTEXT: PLAYER"
-  expect-text "Set Loop In (A) / Loop Out (B) at playhead"
-  key escape
-
-test "library vim navigation, add modal, and cloud state"
-  wait 15
+  # Click Cloud Lesson -> closes drawer and shows download card on stage
   click "Cloud Lesson"
   wait 4
   expect-text "Download & Play [Enter]"
-  screenshot cloud_download_card
+  screenshot split_540_cloud
 
-  # Open Add URL modal
+  # Add URL modal at 540px width
   type "a"
   expect-text "Add YouTube Video"
-  screenshot add_url_modal
   key escape
   expect-no-text "Add YouTube Video"
 
-  # Return to local video and resize to compact 1024x700
-  click "Undone (The Sweater Song)"
-  wait 10
-  resize 1024 700
+  # Bookmarks focus + F1 help at 540px
+  type "3"
+  key f1
+  expect-text "CONTEXT: BOOKMARKS"
+  expect-text "Edit bookmark label, speed, or rest interval"
+  screenshot split_540_help
+  key f1
+  expect-no-text "CONTEXT: BOOKMARKS"
+
+test "ultra-narrow 440x780 and wide 1280x800 adaptation"
+  wait 15
+  resize 440 780
   wait 4
-  expect-text "TABMASTER 2000"
+  expect-text "Lib [1] · 2"
   expect-text "Bookmarks"
-  screenshot compact_1024
+  expect-text "Intro Arpeggio"
+  screenshot narrow_440
+
+  resize 1280 800
+  wait 4
+  expect-text "Lib [1] · 2"
+  expect-text "Bookmarks"
+  screenshot wide_1280

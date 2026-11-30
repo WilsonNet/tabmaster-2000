@@ -33,6 +33,7 @@ App_State :: struct {
 	logo_icon:        ui.Icon,
 
 	pane:             Pane,
+	library_open:     bool,
 	modal:            Modal,
 	want_modal_focus: bool,
 
@@ -319,4 +320,16 @@ process_yt_results :: proc() {
 set_text_buf :: proc(buf: ^[dynamic]u8, text: string) {
 	clear(buf)
 	append(buf, ..transmute([]u8)text)
+}
+
+set_library_open :: proc(open: bool) {
+	s.library_open = open
+	if open {
+		s.pane = .Library
+	} else {
+		s.search_active = false
+		if s.pane == .Library {
+			s.pane = .Bookmarks
+		}
+	}
 }

@@ -32,8 +32,8 @@ Unlike general-purpose browsers or bloated media players, TabMaster 2000 keeps e
 
 - **Video Browser & Folders**: List saved YouTube URLs, filter by search (`/`) or folder (`f`), add new URLs (`a`) with async `yt-dlp` metadata lookup, and trigger on-demand downloads (`d` or `Enter`).
 - **Embedded libmpv Playback**: Software-rendered `libmpv` embedded directly inside `vinland-ui` with musical pitch correction (`audio-pitch-correction=yes`).
-- **Curated Keymap (Vim + mpv)**: Preserves essential `mpv` seek/speed/volume bindings (`Space`, `Left/Right`, `Shift+Left/Right`, `,`/`.`, `[`/`]`, `{`/`}`, `Backspace`, `9`/`0`, `m`) and removes unrelated `mpv` binds (subtitles, shaders, screenshots, tracks, pan/zoom) to keep Vim and bookmark keys conflict-free.
-- **Bookmarks & Breath Loop Engine**: Mark A (`i`) and B (`o`), save named bookmarks (`b`) with speed and optional rest interval, toggle single or cycle-all bookmark looping (`l`/`L`), and pause at the start frame for a configurable rest interval (`r`/`R`, default `5s`) so the player can breathe and read the opening tab frame.
+- **Curated Keymap (Vim + mpv)**: Preserves essential `mpv` seek/speed/volume bindings (`Space`, `h`/`l` & `Left/Right` ±5s, `H`/`L` & `Shift+Left/Right` ±1s, `,`/`.` 1 frame, `[`/`]`, `{`/`}`, `Backspace`, `9`/`0`, `m`) and removes unrelated `mpv` binds (subtitles, shaders, screenshots, tracks, pan/zoom) to keep Vim and bookmark keys conflict-free.
+- **Bookmarks & Breath Loop Engine**: Mark A (`i`) and B (`o`), save named bookmarks (`b`) with speed and optional rest interval, toggle single or cycle-all bookmark looping (`t`/`T`), and pause at the start frame for a configurable rest interval (`r`/`R`, default `5s`) so the player can breathe and read the opening tab frame.
 - **Context-Aware Help (`F1` / `?`)**: Modal overlay highlighting shortcuts specific to the currently focused pane (`Library`, `Player`, or `Bookmarks`) alongside global playback and navigation keys.
 - **Constraints**: Requires `odin`, `libmpv`, `yt-dlp`, `SDL3`, and sibling `../vinland-ui`. Video binaries must stay out of git.
 

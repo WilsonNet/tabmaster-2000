@@ -9,24 +9,16 @@
       "channel": "Egor5287 Archive",
       "duration_sec": 212.0,
       "folder": "weezer",
-      "last_speed": 0.75,
+      "last_speed": 0.8999999999999999,
       "last_pos_sec": 0.0,
       "bookmarks": [
         {
-          "id": "bm-intro",
-          "label": "Intro Arpeggio",
-          "start_sec": 4.0,
-          "end_sec": 24.0,
-          "speed": 0.75,
-          "interval_sec": -1.0
-        },
-        {
-          "id": "bm-verse",
-          "label": "Main Riff & Verse",
-          "start_sec": 24.0,
-          "end_sec": 52.0,
-          "speed": 0.85,
-          "interval_sec": -1.0
+          "id": "bm-1-1108",
+          "label": "Solo 1",
+          "start_sec": 110.83333333333333,
+          "end_sec": 113.53333333333333,
+          "speed": 0.5,
+          "interval_sec": 5.0
         }
       ]
     }

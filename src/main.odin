@@ -63,8 +63,8 @@ main :: proc() {
 	app.run({
 		config = {
 			title        = "TabMaster 2000",
-			size         = {1360, 840},
-			min_size     = {960, 620},
+			size         = {540, 900},
+			min_size     = {400, 560},
 			control_port = 7425,
 			app_id       = "tabmaster-2000",
 			icon_png     = LOGO_PNG,
@@ -85,16 +85,20 @@ main :: proc() {
 			} else {
 				s.lib = library_default()
 			}
-			s.pane = .Library
 			s.modal = .None
 			s.yt.wake_event = a.user_event
 			_ = player_init(&s.player, a)
 			s.player.loop.rest_interval_sec = clamp(s.lib.default_loop_interval_sec, 0.0, 30.0)
 			s.last_tick_ns = sdl.GetTicksNS()
 
-			// Auto-select first video and load immediately if cached locally
+			// Auto-select first video and start directly on video + bookmarks (open drawer only when empty)
 			if len(s.lib.videos) > 0 {
+				s.library_open = false
+				s.pane = .Bookmarks
 				set_active_video(0, auto_download = false)
+			} else {
+				s.library_open = true
+				s.pane = .Library
 			}
 		},
 		frame = proc(a: ^app.App) {
@@ -156,6 +160,7 @@ handle_control_command :: proc(a: ^app.App, cmd: string, args: map[string]string
 		sb := strings.builder_make(context.temp_allocator)
 		strings.write_string(&sb, "{")
 		fmt.sbprintf(&sb, `"pane":"%s",`, pane_label(s.pane))
+		fmt.sbprintf(&sb, `"library_open":%s,`, s.library_open ? "true" : "false")
 		fmt.sbprintf(&sb, `"modal":"%v",`, s.modal)
 		fmt.sbprintf(&sb, `"video_count":%d,`, len(s.lib.videos))
 		fmt.sbprintf(&sb, `"active_video":`)

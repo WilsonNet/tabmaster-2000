@@ -153,11 +153,16 @@ A restrained dark studio palette tinted slightly warm so parchment ink and brass
 
 ## Layout
 
-A fixed-viewport three-pane desktop shell (`min_size: 960x620`, default `1360x840`, verified at `1024x700` and `1440x900`) anchored by a `44px` top bar and `28px` status strip.
+A compact, keyboard-first vertical console tuned for a **1/3-monitor desktop split** (default `540x900`, `min_size: 400x560`, verified across `440x780`, `540x900`, and `1280x800`) anchored by a `40px` top bar and `24px` bottom status strip.
 
-- **Left Rail (Library Browser):** `216px` below `xl` (`1280px`), `276px` at `xl+`; contains header, inline `/` search bar, folder filter chips, scrollable video list, and compact key hint footer.
-- **Center Column (Player Stage):** `min-w-0 flex-1` vertical stack holding the flexible `16:9` video stage, conditional docked Breath Countdown banner (`~48px` only while breathing), `84px` Practice Loop Ruler (`ui.canvas`), and `52px` single-row Transport Deck.
-- **Right Rail (Bookmarks Inspector):** `244px` below `xl`, `288px` at `xl+`; contains header, A/B quick-marker strip, scrollable bookmark cards, and key hint footer.
+- **Compact Split Stack (`< 960px`):** Every primary practice surface claims 100% of the window width:
+  1. **Video Stage (`16:9` responsive):** Scales to window width (`clamp(w * 9/16, 220px, max(230px, 48vh))`).
+  2. **Docked Breath Countdown Banner (conditional):** Appears directly below the Video Stage during the between-rep rest phase, keeping bottom-aligned guitar tabs unobstructed.
+  3. **Practice Loop Ruler (`68px`):** Three-lane SDF `ui.canvas` (saved bookmark spans, scrub timeline + A-B loop bracket + playhead, coral breath drain bar).
+  4. **Compact 2-Row Transport Deck:** Row 1 holds `Play`/`Pause`, `-5s`, `+5s`, `Loop [t]`, `Single/Cycle [T]`, and `Mute`; Row 2 holds `Speed [ ] 1x` on the left and `Rest r- 5s R+` on the right.
+  5. **Bookmarks List (`min-h-0 flex-1`):** Inline `A [i]` / `B [o]` / `Clr` / `+ [b]` header over a scrollable bookmark list (`1-row` at `480–959px`, `2-row` below `480px`).
+- **Wide Desktop Adaptation (`>= 960px`):** Promotes Bookmarks to a `336px` right column beside the full-height `flex-1` Video Stage and merges all transport controls onto a single `50px` row.
+- **Inward Library Drawer (`1` / `Ctrl+b`):** Slides inward (`320px`, `max-w-[88%]`) between the top bar and status bar over a `60%` scrim when browsing, searching (`/`), filtering (`f`), adding (`a`), or downloading (`d`/`Enter`) videos, then auto-closes on selection so the video returns to full width.
 
 ## Elevation & Depth
 
@@ -185,16 +190,17 @@ Controlled, sharp-edged studio hardware geometry: `4px` (`sm`) on keycaps, folde
 - **Style:** `36px` height, `#1a1d23` fill, `6px` radius, `1px` `#2a2e37` ring shifting to `#e59a38` on focus, `#88857e` placeholder text.
 
 ### Practice Loop Ruler (Signature Component)
-- **Structure:** `52px`-tall SDF `ui.canvas` inside an `84px` bar directly under the video stage (and below the docked Breath Banner when resting). Draws three parallel tracks: saved bookmark spans (top, `12px`), scrub bar with highlighted A-B bracket caps and playhead needle (middle, `10px`), and live Breath Countdown drain bar (bottom, `4px`).
+- **Structure:** `42px`-tall SDF `ui.canvas` inside a `68px` bar directly under the video stage (and below the docked Breath Banner when resting). Draws three parallel tracks: saved bookmark spans (top, `10px`), scrub bar with highlighted A-B bracket caps and playhead needle (middle, `9px`), and live Breath Countdown drain bar (bottom, `4px`).
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** keep the Breath Countdown banner docked below the video stage so bottom-aligned guitar tablature stays 100% unobstructed.
-- **Do** preserve `1px` hairline rings around focused panes and active loops rather than adding thick colored side borders.
-- **Do** keep every transport control (`Play`, `-5s/+5s`, `Loop`, `Single/Cycle`, `Speed`, `Rest`, `Mute`) on a single row at `1024px+`.
+- **Do** preserve `1px` hairline rings around focused panes, the inward Library drawer, and active loops rather than adding thick colored side borders.
+- **Do** keep the 2-row Transport Deck and single-row Bookmark items overflow-free down to `440px` split widths.
 
 ### Don't:
 - **Don't** place floating overlays over the lower 25% of the video stage where guitar tabs live.
+- **Don't** dedicate permanent horizontal sidebars in the default 1/3-split view; keep Library as an inward slide-over drawer (`1` / `Ctrl+b`).
 - **Don't** use `ink-dim` darker than `#88857e` on `#1a1d23` or `#0e0f12` grounds.
 - **Don't** omit keyboard shortcut badges on primary actions or allow mouse-only workflows.

@@ -15,7 +15,7 @@ Learning guitar tabs or songs from YouTube inside a web browser is clunky: scrub
 
 - **Git-friendly library (`data/library.json`)**: Save YouTube URLs, folders, playback speeds, and section bookmarks in clean, diffable JSON. Downloaded video binaries stay in `data/videos/` (git-ignored) and are fetched on demand with `yt-dlp`.
 - **Embedded `libmpv` playback**: Pitch-corrected slow-down (`0.25x`–`2.00x`), exact frame stepping, and smooth seeking rendered directly inside the native `vinland-ui` window.
-- **Bookmarks & Breath Loop Engine**: Mark `A` (`i`) and `B` (`o`), save named section bookmarks (`b`), loop a single section or cycle through all bookmarks (`l` / `L`), and pause automatically for a configurable **Breath Rest Interval** (`5s` default, adjustable `0–30s` with `r` / `R`) on the opening frame so you have time to breathe and place your fingers before the next rep.
+- **Bookmarks & Breath Loop Engine**: Mark `A` (`i`) and `B` (`o`), save named section bookmarks (`b`), loop a single section or cycle through all bookmarks (`t` / `T`), and pause automatically for a configurable **Breath Rest Interval** (`5s` default, adjustable `0–30s` with `r` / `R`) on the opening frame so you have time to breathe and place your fingers before the next rep.
 - **Vim + Curated `mpv` Keymap**: Keeps essential speed, seek, and volume controls while stripping unrelated `mpv` bindings (subtitles, shaders, screenshots, track switching) so Vim navigation and loop keys never collide.
 - **Context-Aware Help (`F1` / `?`)**: Press `F1` anywhere to view shortcuts tailored to the currently focused pane (`Library`, `Player`, or `Bookmarks`).
 
@@ -51,19 +51,21 @@ Press **`F1`** or **`?`** inside the app for the live context-aware cheat sheet.
 ### Global Vim Navigation
 | Key | Action |
 |---|---|
-| `1` / `2` / `3` | Focus **Library** / **Player** / **Bookmarks** pane |
-| `Ctrl+h` / `Ctrl+l` or `Tab` | Cycle pane focus |
-| `/` | Search library by title, channel, or folder |
+| `1` / `Ctrl+b` | Toggle inward **Library** drawer over the video |
+| `2` / `3` | Focus **Player** / **Bookmarks** pane |
+| `Ctrl+h` / `Ctrl+l` or `Tab` | Switch focus between Player and Bookmarks |
+| `/` | Open Library drawer and search by title, channel, or folder |
 | `a` | Add a new YouTube URL to the library |
 | `F1` / `?` | Toggle context-aware help overlay |
-| `Esc` / `q` | Close overlay/stop breath loop, or quit |
+| `Esc` / `q` | Close drawer/overlay/breath loop, or quit |
 
 ### Curated `mpv` Playback & Speed (Always Active)
 | Key | Action |
 |---|---|
 | `Space` | Play / pause (or skip active Breath countdown) |
-| `Left` / `Right` | Seek `-5s` / `+5s` (`Shift` for fine `-1s` / `+1s`) |
-| `,` / `.` | Frame step backward / forward |
+| `h` / `l` or `Left` / `Right` | Seek `-5s` / `+5s` |
+| `H` / `L` or `Shift+Left` / `Right` | Fine seek `-1s` / `+1s` |
+| `,` / `.` | Step backward / forward `1` video frame |
 | `[` / `]` | Speed `-10%` / `+10%` (pitch-locked) |
 | `{` / `}` | Halve / double speed |
 | `Backspace` | Reset speed to `1.00x` |
@@ -74,7 +76,7 @@ Press **`F1`** or **`?`** inside the app for the live context-aware cheat sheet.
 |---|---|
 | `i` / `o` | Set Loop In (`A`) / Loop Out (`B`) at playhead |
 | `b` | Save current `A–B` range as a named bookmark |
-| `l` / `L` | Toggle loop ON/OFF · Toggle `Single` / `Cycle All` |
+| `t` / `T` | Toggle loop ON/OFF · Toggle `Single` / `Cycle All` |
 | `c` | Clear active `A–B` loop |
 | `r` / `R` | Decrease / increase breath rest interval (`0–30s`, default `5s`) |
 | `n` / `p` | Jump to next / previous bookmark & loop |

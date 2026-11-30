@@ -37,7 +37,7 @@ SHORTCUT_DOCS := [?]Shortcut_Doc{
 	// Player context
 	{keys = "i / o", desc = "Set Loop In (A) / Loop Out (B) at playhead", scope = .Player},
 	{keys = "b", desc = "Save current A-B loop as a named bookmark", scope = .Player},
-	{keys = "l / L", desc = "Toggle loop ON/OFF · Toggle Single / Cycle All", scope = .Player},
+	{keys = "t / T", desc = "Toggle loop ON/OFF · Toggle Single / Cycle All", scope = .Player},
 	{keys = "c", desc = "Clear active A-B loop markers", scope = .Player},
 	{keys = "r / R", desc = "Decrease / increase breath rest interval (0-30s)", scope = .Player},
 	{keys = "n / p", desc = "Jump to next / previous bookmark & loop", scope = .Player},
@@ -54,18 +54,20 @@ SHORTCUT_DOCS := [?]Shortcut_Doc{
 
 	// Curated mpv Playback & Speed (always active in normal mode)
 	{keys = "Space", desc = "Play / pause (or skip active Breath countdown)", scope = .Playback},
-	{keys = "Left / Right", desc = "Seek -5s / +5s (Shift for fine -1s / +1s)", scope = .Playback},
-	{keys = ", / .", desc = "Step backward / forward one video frame", scope = .Playback},
+	{keys = "h / l · <- / ->", desc = "Seek -5s / +5s", scope = .Playback},
+	{keys = "H / L · Shift+<-/->", desc = "Fine seek -1s / +1s", scope = .Playback},
+	{keys = ", / .", desc = "Step backward / forward 1 frame", scope = .Playback},
 	{keys = "[ / ]", desc = "Decrease / increase speed by 10% (pitch-locked)", scope = .Playback},
 	{keys = "{ / }", desc = "Halve / double playback speed", scope = .Playback},
 	{keys = "Bksp", desc = "Reset playback speed to 1.00x", scope = .Playback},
 	{keys = "9 / 0 / m", desc = "Volume down / up / mute", scope = .Playback},
 
 	// Global Vim navigation
-	{keys = "1 / 2 / 3", desc = "Focus Library / Player / Bookmarks pane", scope = .Global},
-	{keys = "Ctrl+h / l", desc = "Cycle pane focus left / right (or Tab)", scope = .Global},
+	{keys = "1 / Ctrl+b", desc = "Toggle inward Library drawer over video", scope = .Global},
+	{keys = "2 / 3", desc = "Focus Player / Bookmarks pane", scope = .Global},
+	{keys = "Ctrl+h / l", desc = "Cycle focus (or Tab)", scope = .Global},
 	{keys = "F1 / ?", desc = "Toggle this context-aware shortcut help", scope = .Global},
-	{keys = "Esc / q", desc = "Close overlay or quit TabMaster 2000", scope = .Global},
+	{keys = "Esc / q", desc = "Close drawer/overlay or quit TabMaster 2000", scope = .Global},
 }
 
 pane_scope :: proc(p: Pane) -> Shortcut_Scope {
@@ -304,6 +306,10 @@ adjust_rest_interval :: proc(delta: f64) {
 }
 
 cycle_pane :: proc(dir: int) {
+	if !s.library_open {
+		s.pane = s.pane == .Bookmarks ? .Player : .Bookmarks
+		return
+	}
 	order := [?]Pane{.Library, .Player, .Bookmarks}
 	cur := 0
 	for p, i in order {
@@ -338,16 +344,18 @@ handle_action_rune :: proc(a: ^app.App, r: rune) -> bool {
 		s.modal = .Help
 		return true
 	case '1':
-		s.pane = .Library
+		set_library_open(!s.library_open)
 		return true
 	case '2':
+		set_library_open(false)
 		s.pane = .Player
 		return true
 	case '3':
+		set_library_open(false)
 		s.pane = .Bookmarks
 		return true
 	case '/':
-		s.pane = .Library
+		set_library_open(true)
 		s.search_active = true
 		s.want_modal_focus = true
 		return true
@@ -359,8 +367,24 @@ handle_action_rune :: proc(a: ^app.App, r: rune) -> bool {
 		return true
 	}
 
-	// Curated mpv speed/volume/frame shortcuts (always active in normal mode)
+	// Curated mpv seek/speed/volume/frame shortcuts (always active in normal mode)
 	switch r {
+	case 'h':
+		player_seek_rel(&s.player, -5.0)
+		set_toast("Seek -5s")
+		return true
+	case 'l':
+		player_seek_rel(&s.player, 5.0)
+		set_toast("Seek +5s")
+		return true
+	case 'H':
+		player_seek_rel(&s.player, -1.0)
+		set_toast("Seek -1s")
+		return true
+	case 'L':
+		player_seek_rel(&s.player, 1.0)
+		set_toast("Seek +1s")
+		return true
 	case '[':
 		player_set_speed(&s.player, s.player.speed - 0.10)
 		if v := active_video_ptr(); v != nil {
@@ -387,9 +411,11 @@ handle_action_rune :: proc(a: ^app.App, r: rune) -> bool {
 		return true
 	case ',':
 		player_frame_step(&s.player, false)
+		set_toast("Frame -1")
 		return true
 	case '.':
 		player_frame_step(&s.player, true)
+		set_toast("Frame +1")
 		return true
 	case '9':
 		player_adjust_volume(&s.player, -5)
@@ -418,14 +444,14 @@ handle_action_rune :: proc(a: ^app.App, r: rune) -> bool {
 	case 'b':
 		open_save_bookmark_modal(-1)
 		return true
-	case 'l':
+	case 't':
 		if loop_toggle(&s.player.loop) {
 			set_toast(s.player.loop.enabled ? "Loop ON" : "Loop OFF")
 		} else {
 			set_toast("Set A [i] and B [o] (or pick a bookmark) first", true)
 		}
 		return true
-	case 'L':
+	case 'T':
 		s.player.loop.mode = s.player.loop.mode == .Single ? .Cycle_All : .Single
 		set_toast(s.player.loop.mode == .Cycle_All ? "Loop mode: Cycle All Bookmarks" : "Loop mode: Single Section")
 		return true
@@ -573,6 +599,10 @@ handle_special_key :: proc(a: ^app.App, key: ui.Key, mods: ui.Mods) -> bool {
 			ui.focus(0)
 			return true
 		}
+		if s.library_open {
+			set_library_open(false)
+			return true
+		}
 		if s.player.loop.phase == .Breathing {
 			s.player.loop.enabled = false
 			s.player.loop.phase = .Off
@@ -685,6 +715,8 @@ handle_special_key :: proc(a: ^app.App, key: ui.Key, mods: ui.Mods) -> bool {
 		if s.pane == .Library {
 			if idx := current_selected_video_index(); idx >= 0 {
 				set_active_video(idx, auto_download = true)
+				set_library_open(false)
+				s.pane = .Player
 			}
 			return true
 		} else if s.pane == .Bookmarks {
@@ -699,7 +731,7 @@ handle_special_key :: proc(a: ^app.App, key: ui.Key, mods: ui.Mods) -> bool {
 			return true
 		}
 	case .Slash:
-		s.pane = .Library
+		set_library_open(true)
 		s.search_active = true
 		s.want_modal_focus = true
 		return true
@@ -760,8 +792,12 @@ handle_sdl_event :: proc(a: ^app.App, e: ^sdl.Event) -> bool {
 		return false
 	}
 
-	// Ctrl+h / Ctrl+l pane cycle
+	// Ctrl+b toggle drawer; Ctrl+h / Ctrl+l pane cycle
 	if .Ctrl in mods {
+		if kc == sdl.K_B {
+			set_library_open(!s.library_open)
+			return true
+		}
 		if kc == sdl.K_H {
 			cycle_pane(-1)
 			return true
@@ -825,6 +861,8 @@ handle_sdl_event :: proc(a: ^app.App, e: ^sdl.Event) -> bool {
 		r = shift ? 'F' : 'f'
 	case sdl.K_G:
 		r = shift ? 'G' : 'g'
+	case sdl.K_H:
+		r = shift ? 'H' : 'h'
 	case sdl.K_I:
 		r = shift ? 'I' : 'i'
 	case sdl.K_J:
@@ -847,6 +885,8 @@ handle_sdl_event :: proc(a: ^app.App, e: ^sdl.Event) -> bool {
 		r = shift ? 'R' : 'r'
 	case sdl.K_S:
 		r = shift ? 'S' : 's'
+	case sdl.K_T:
+		r = shift ? 'T' : 't'
 	case sdl.K_X:
 		r = shift ? 'X' : 'x'
 	}
