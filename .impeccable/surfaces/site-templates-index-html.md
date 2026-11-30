@@ -1,7 +1,7 @@
 ---
 version: 1
-slug: "site-index-html"
-primary_target: "site/index.html"
+slug: "site-templates-index-html"
+primary_target: "site/templates/index.html"
 related_targets: ["site/styles.css","site/app.js","scripts/build-site.py"]
 ---
 
