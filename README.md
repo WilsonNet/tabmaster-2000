@@ -60,6 +60,7 @@ Learning guitar tabs or songs from YouTube inside a web browser is clunky: scrub
 - **[Keyboard Shortcuts](docs/shortcuts.md)** — Full Vim + curated `mpv` + bookmark/loop reference
 - **[Practice Workflow & Split Layout](docs/workflow.md)** — 1/3-split setup, inward Library drawer, hideable Bookmarks (`B`), and progressive speed training
 - **[Example Library](examples/library.json)** — Starter JSON schema & sample song
+- **[Changelog](CHANGELOG.md)** — Release history and notable changes
 - **[Product Spec](PRODUCT.md)** & **[Design System](DESIGN.md)**
 
 ---
