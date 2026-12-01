@@ -347,17 +347,24 @@ render_loop_ruler_bar :: proc() {
 }
 
 render_speed_control :: proc() {
-	if ui.div("flex shrink-0 items-center gap-1 rounded bg-surface px-2 py-0.5 ring-1 ring-border") {
-		ui.text("Speed", "whitespace-nowrap font-mono text-[10px] text-ink-muted")
-		if ui.button("[", "whitespace-nowrap rounded px-1.5 py-0.5 font-mono text-[11px] text-ink-muted hover:bg-surface-hi hover:text-ink") {
-			player_set_speed(&s.player, s.player.speed - 0.10)
+	shift := .Shift in ui.ctx_get().input.mods
+	if ui.div("flex shrink-0 items-center gap-0.5 rounded bg-surface px-2 py-0.5 ring-1 ring-border") {
+		ui.text("Speed", "mr-1 whitespace-nowrap font-mono text-[10px] text-ink-muted")
+		if ui.button("[", "whitespace-nowrap rounded px-1.5 py-0.5 font-mono text-[11px] text-ink-dim hover:bg-surface-hi hover:text-ink") {
+			adjust_speed(-0.10)
+		}
+		if ui.button(shift ? "_" : "-", "whitespace-nowrap rounded px-1.5 py-0.5 font-mono text-[11px] text-ink-muted hover:bg-surface-hi hover:text-ink") {
+			adjust_speed(shift ? -0.01 : -0.05)
 		}
 		ui.text(fmt.tprintf("%.2fx", s.player.speed), "whitespace-nowrap px-1 font-mono text-[11px] font-semibold tabular-nums text-ink")
-		if ui.button("]", "whitespace-nowrap rounded px-1.5 py-0.5 font-mono text-[11px] text-ink-muted hover:bg-surface-hi hover:text-ink") {
-			player_set_speed(&s.player, s.player.speed + 0.10)
+		if ui.button(shift ? "+" : "=", "whitespace-nowrap rounded px-1.5 py-0.5 font-mono text-[11px] text-ink-muted hover:bg-surface-hi hover:text-ink") {
+			adjust_speed(shift ? 0.01 : 0.05)
 		}
-		if ui.button("1x", "whitespace-nowrap rounded bg-canvas px-1.5 py-0.5 font-mono text-[10px] text-ink-muted hover:text-ink") {
-			player_set_speed(&s.player, 1.0)
+		if ui.button("]", "whitespace-nowrap rounded px-1.5 py-0.5 font-mono text-[11px] text-ink-dim hover:bg-surface-hi hover:text-ink") {
+			adjust_speed(0.10)
+		}
+		if ui.button("1x", "ml-0.5 whitespace-nowrap rounded bg-canvas px-1.5 py-0.5 font-mono text-[10px] text-ink-muted hover:text-ink") {
+			reset_speed()
 		}
 	}
 }
@@ -670,7 +677,7 @@ render_status_bar :: proc() {
 			if s.library_open {
 				hint = "LIBRARY · j/k · Enter play/dl · f folder · / find · a add"
 			} else if s.pane == .Player {
-				hint = "PLAYER · Spc · h/l 5s · H/L 1s · ,/. 1f · [/] spd · s save · t loop"
+				hint = "PLAYER · Spc · h/l 5s · H/L 1s · [/] 10% · -/= 5% · _/+ 1% · s save"
 			} else {
 				hint = "BOOKMARKS · j/k · Enter loop · e edit · s spd · x del · T cycle · 1 Lib"
 			}

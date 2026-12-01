@@ -32,6 +32,8 @@ Unrelated `mpv` defaults (subtitles, audio track switching, shaders, screenshots
 | `H` / `L` or `Shift+Left` / `Right` | Fine seek `-1s` / `+1s` |
 | `,` / `.` | Step backward / forward `1` video frame (pauses for frame-accurate inspection) |
 | `[` / `]` | Decrease / increase speed by `10%` (`0.25x`–`2.00x`, pitch-locked) |
+| `-` / `=` | Fine speed `-5%` / `+5%` |
+| `_` / `+` (`Shift+-` / `Shift+=`) | Micro speed `-1%` / `+1%` |
 | `{` / `}` | Halve / double speed |
 | `Backspace` | Reset speed to `1.00x` |
 | `s` | Save current speed onto active looping/selected bookmark & video |

@@ -73,11 +73,27 @@
         break;
       case "speed-down":
         state.speed = Math.max(0.25, +(state.speed - 0.1).toFixed(2));
-        state.toast = "Tempo " + state.speed.toFixed(2) + "x (concert pitch locked)";
+        state.toast = "Tempo " + state.speed.toFixed(2) + "x (-10%, concert pitch locked)";
         break;
       case "speed-up":
         state.speed = Math.min(2.0, +(state.speed + 0.1).toFixed(2));
-        state.toast = "Tempo " + state.speed.toFixed(2) + "x (concert pitch locked)";
+        state.toast = "Tempo " + state.speed.toFixed(2) + "x (+10%, concert pitch locked)";
+        break;
+      case "speed-down-5":
+        state.speed = Math.max(0.25, +(state.speed - 0.05).toFixed(2));
+        state.toast = "Tempo " + state.speed.toFixed(2) + "x (-5%, concert pitch locked)";
+        break;
+      case "speed-up-5":
+        state.speed = Math.min(2.0, +(state.speed + 0.05).toFixed(2));
+        state.toast = "Tempo " + state.speed.toFixed(2) + "x (+5%, concert pitch locked)";
+        break;
+      case "speed-down-1":
+        state.speed = Math.max(0.25, +(state.speed - 0.01).toFixed(2));
+        state.toast = "Tempo " + state.speed.toFixed(2) + "x (-1%, concert pitch locked)";
+        break;
+      case "speed-up-1":
+        state.speed = Math.min(2.0, +(state.speed + 0.01).toFixed(2));
+        state.toast = "Tempo " + state.speed.toFixed(2) + "x (+1%, concert pitch locked)";
         break;
       case "save-speed":
         state.savedSpeed = state.speed;
@@ -133,6 +149,10 @@
       ".": "frame-step",
       "[": "speed-down",
       "]": "speed-up",
+      "-": "speed-down-5",
+      "=": "speed-up-5",
+      "_": "speed-down-1",
+      "+": "speed-up-1",
       s: "save-speed",
       r: "rest-down",
       R: "rest-up",

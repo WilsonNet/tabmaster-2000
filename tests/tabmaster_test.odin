@@ -140,10 +140,47 @@ test_context_aware_help_shortcuts :: proc(t: ^testing.T) {
 	lib_docs := tm.shortcuts_for_scope(.Library, context.temp_allocator)
 	play_docs := tm.shortcuts_for_scope(.Player, context.temp_allocator)
 	bm_docs := tm.shortcuts_for_scope(.Bookmarks, context.temp_allocator)
+	playback_docs := tm.shortcuts_for_scope(.Playback, context.temp_allocator)
 	testing.expect(t, len(lib_docs) > 0, "library help docs present")
 	testing.expect(t, len(play_docs) > 0, "player help docs present")
 	testing.expect(t, len(bm_docs) > 0, "bookmarks help docs present")
 	testing.expect_value(t, tm.format_time(125.4, true, context.temp_allocator), "02:05.4")
+
+	has_5 := false
+	has_1 := false
+	for doc in playback_docs {
+		if doc.keys == "- / =" {
+			has_5 = true
+		}
+		if doc.keys == "_ / + · Shift -/=" {
+			has_1 = true
+		}
+	}
+	testing.expect(t, has_5, "expected 5% speed shortcut in Playback help docs")
+	testing.expect(t, has_1, "expected 1% speed shortcut in Playback help docs")
+}
+
+@(test)
+test_speed_stepping :: proc(t: ^testing.T) {
+	testing.expect_value(t, tm.step_speed(1.00, -0.10), 0.90)
+	testing.expect_value(t, tm.step_speed(0.90, 0.10), 1.00)
+	testing.expect_value(t, tm.step_speed(1.00, -0.05), 0.95)
+	testing.expect_value(t, tm.step_speed(0.95, 0.05), 1.00)
+	testing.expect_value(t, tm.step_speed(1.00, -0.01), 0.99)
+	testing.expect_value(t, tm.step_speed(0.99, 0.01), 1.00)
+
+	// Repeated 1% decrements should have zero floating-point drift
+	spd := 1.00
+	for _ in 0 ..< 15 {
+		spd = tm.step_speed(spd, -0.01)
+	}
+	testing.expect_value(t, spd, 0.85)
+
+	// Clamp bounds
+	testing.expect_value(t, tm.step_speed(0.25, -0.01), 0.25)
+	testing.expect_value(t, tm.step_speed(0.26, -0.05), 0.25)
+	testing.expect_value(t, tm.step_speed(2.00, 0.01), 2.00)
+	testing.expect_value(t, tm.step_speed(1.98, 0.05), 2.00)
 }
 
 @(test)

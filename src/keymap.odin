@@ -59,7 +59,9 @@ SHORTCUT_DOCS := [?]Shortcut_Doc{
 	{keys = "h / l · <- / ->", desc = "Seek -5s / +5s", scope = .Playback},
 	{keys = "H / L · Shift+<-/->", desc = "Fine seek -1s / +1s", scope = .Playback},
 	{keys = ", / .", desc = "Step backward / forward 1 frame", scope = .Playback},
-	{keys = "[ / ]", desc = "Decrease / increase speed by 10% (pitch-locked)", scope = .Playback},
+	{keys = "[ / ]", desc = "Speed -10% / +10% (pitch-locked)", scope = .Playback},
+	{keys = "- / =", desc = "Fine speed -5% / +5%", scope = .Playback},
+	{keys = "_ / + · Shift -/=", desc = "Micro speed -1% / +1%", scope = .Playback},
 	{keys = "{ / }", desc = "Halve / double playback speed", scope = .Playback},
 	{keys = "Bksp", desc = "Reset playback speed to 1.00x", scope = .Playback},
 	{keys = "9 / 0 / m", desc = "Volume down / up / mute", scope = .Playback},
@@ -308,6 +310,27 @@ adjust_rest_interval :: proc(delta: f64) {
 	set_toast(fmt.tprintf("Breath rest interval: %.0fs", nv))
 }
 
+adjust_speed :: proc(delta: f64) {
+	spd := step_speed(s.player.speed, delta)
+	player_set_speed(&s.player, spd)
+	if v := active_video_ptr(); v != nil {
+		v.last_speed = spd
+		save_lib()
+	}
+	pct := int(math.round(delta * 100.0))
+	msg := pct > 0 ? fmt.tprintf("Speed %.2fx (+%d%%)", spd, pct) : fmt.tprintf("Speed %.2fx (%d%%)", spd, pct)
+	set_toast(msg)
+}
+
+reset_speed :: proc() {
+	player_set_speed(&s.player, 1.0)
+	if v := active_video_ptr(); v != nil {
+		v.last_speed = 1.0
+		save_lib()
+	}
+	set_toast("Speed reset to 1.00x")
+}
+
 cycle_pane :: proc(dir: int) {
 	if !s.library_open {
 		if !s.bookmarks_open {
@@ -402,29 +425,37 @@ handle_action_rune :: proc(a: ^app.App, r: rune) -> bool {
 		set_toast("Seek +1s")
 		return true
 	case '[':
-		player_set_speed(&s.player, s.player.speed - 0.10)
-		spd := math.round(s.player.speed * 100.0) / 100.0
-		if v := active_video_ptr(); v != nil {
-			v.last_speed = spd
-			save_lib()
-		}
-		set_toast(fmt.tprintf("Speed %.2fx", spd))
+		adjust_speed(-0.10)
 		return true
 	case ']':
-		player_set_speed(&s.player, s.player.speed + 0.10)
-		spd := math.round(s.player.speed * 100.0) / 100.0
-		if v := active_video_ptr(); v != nil {
-			v.last_speed = spd
-			save_lib()
-		}
-		set_toast(fmt.tprintf("Speed %.2fx", spd))
+		adjust_speed(0.10)
+		return true
+	case '-':
+		adjust_speed(-0.05)
+		return true
+	case '=':
+		adjust_speed(0.05)
+		return true
+	case '_':
+		adjust_speed(-0.01)
+		return true
+	case '+':
+		adjust_speed(0.01)
 		return true
 	case '{':
 		player_set_speed(&s.player, s.player.speed * 0.5)
+		if v := active_video_ptr(); v != nil {
+			v.last_speed = s.player.speed
+			save_lib()
+		}
 		set_toast(fmt.tprintf("Speed %.2fx", s.player.speed))
 		return true
 	case '}':
 		player_set_speed(&s.player, s.player.speed * 2.0)
+		if v := active_video_ptr(); v != nil {
+			v.last_speed = s.player.speed
+			save_lib()
+		}
 		set_toast(fmt.tprintf("Speed %.2fx", s.player.speed))
 		return true
 	case ',':
@@ -739,8 +770,7 @@ handle_special_key :: proc(a: ^app.App, key: ui.Key, mods: ui.Mods) -> bool {
 		}
 		return true
 	case .Backspace:
-		player_set_speed(&s.player, 1.0)
-		set_toast("Speed reset to 1.00x")
+		reset_speed()
 		return true
 	case .Enter:
 		if s.pane == .Library {
@@ -867,6 +897,14 @@ handle_sdl_event :: proc(a: ^app.App, e: ^sdl.Event) -> bool {
 		r = shift ? '{' : '['
 	case sdl.K_RIGHTBRACKET:
 		r = shift ? '}' : ']'
+	case sdl.K_MINUS, sdl.K_KP_MINUS:
+		r = shift ? '_' : '-'
+	case sdl.K_EQUALS, sdl.K_KP_PLUS:
+		r = shift ? '+' : '='
+	case sdl.K_UNDERSCORE:
+		r = '_'
+	case sdl.K_PLUS:
+		r = '+'
 	case sdl.K_COMMA:
 		r = ','
 	case sdl.K_PERIOD:

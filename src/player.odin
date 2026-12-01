@@ -3,6 +3,7 @@ package tabmaster
 import "base:runtime"
 import "core:c"
 import "core:fmt"
+import "core:math"
 import "core:mem"
 import "core:os"
 import "core:strings"
@@ -541,8 +542,12 @@ player_frame_step :: proc(p: ^Player, forward: bool) {
 	p.paused = true
 }
 
+step_speed :: proc(cur: f64, delta: f64) -> f64 {
+	return clamp(math.round((cur + delta) * 100.0) / 100.0, 0.25, 2.0)
+}
+
 player_set_speed :: proc(p: ^Player, spd: f64) {
-	clamped := clamp(spd, 0.25, 2.0)
+	clamped := clamp(math.round(spd * 100.0) / 100.0, 0.25, 2.0)
 	p.speed = clamped
 	if p.mpv == nil {
 		return
