@@ -47,6 +47,7 @@ SHORTCUT_DOCS := [?]Shortcut_Doc{
 
 	// Bookmarks context
 	{keys = "j / k", desc = "Next / previous bookmark", scope = .Bookmarks},
+	{keys = "J / K · Shift+Up/Dn", desc = "Move selected bookmark down / up", scope = .Bookmarks},
 	{keys = "g / G", desc = "Jump to first / last bookmark", scope = .Bookmarks},
 	{keys = "Enter", desc = "Jump to bookmark, apply speed & start loop", scope = .Bookmarks},
 	{keys = "e", desc = "Edit bookmark label, speed, or rest interval", scope = .Bookmarks},
@@ -266,6 +267,21 @@ step_bookmark :: proc(delta: int) {
 		cur = (cur + delta + len(bms)) % len(bms)
 	}
 	activate_bookmark(cur)
+}
+
+move_bookmark :: proc(idx: int, delta: int) {
+	v := active_video_ptr()
+	if v == nil || len(v.bookmarks) < 2 {
+		return
+	}
+	clamped := clamp(idx, 0, len(v.bookmarks) - 1)
+	new_idx, moved := bookmarks_reorder(v.bookmarks[:], clamped, delta, &s.player.loop.active_bookmark_idx)
+	if !moved {
+		return
+	}
+	s.selected_bm_idx = new_idx
+	save_lib()
+	set_toast(fmt.tprintf("Moved '%s' to #%d", v.bookmarks[new_idx].label, new_idx + 1))
 }
 
 cycle_folder_filter :: proc() {
@@ -609,6 +625,12 @@ handle_action_rune :: proc(a: ^app.App, r: rune) -> bool {
 				s.selected_bm_idx = max(s.selected_bm_idx - 1, 0)
 			}
 			return true
+		case 'J':
+			move_bookmark(s.selected_bm_idx, 1)
+			return true
+		case 'K':
+			move_bookmark(s.selected_bm_idx, -1)
+			return true
 		case 'g':
 			s.selected_bm_idx = 0
 			return true
@@ -746,9 +768,13 @@ handle_special_key :: proc(a: ^app.App, key: ui.Key, mods: ui.Mods) -> bool {
 				s.selected_vid_idx = max(s.selected_vid_idx - 1, 0)
 			}
 		} else if s.pane == .Bookmarks {
-			bms := active_bookmarks()
-			if len(bms) > 0 {
-				s.selected_bm_idx = max(s.selected_bm_idx - 1, 0)
+			if shift {
+				move_bookmark(s.selected_bm_idx, -1)
+			} else {
+				bms := active_bookmarks()
+				if len(bms) > 0 {
+					s.selected_bm_idx = max(s.selected_bm_idx - 1, 0)
+				}
 			}
 		} else {
 			player_seek_rel(&s.player, 30.0)
@@ -761,9 +787,13 @@ handle_special_key :: proc(a: ^app.App, key: ui.Key, mods: ui.Mods) -> bool {
 				s.selected_vid_idx = min(s.selected_vid_idx + 1, len(list) - 1)
 			}
 		} else if s.pane == .Bookmarks {
-			bms := active_bookmarks()
-			if len(bms) > 0 {
-				s.selected_bm_idx = min(s.selected_bm_idx + 1, len(bms) - 1)
+			if shift {
+				move_bookmark(s.selected_bm_idx, 1)
+			} else {
+				bms := active_bookmarks()
+				if len(bms) > 0 {
+					s.selected_bm_idx = min(s.selected_bm_idx + 1, len(bms) - 1)
+				}
 			}
 		} else {
 			player_seek_rel(&s.player, -30.0)
@@ -801,7 +831,7 @@ handle_special_key :: proc(a: ^app.App, key: ui.Key, mods: ui.Mods) -> bool {
 	case .X:
 		return handle_action_rune(a, 'x')
 	case .K:
-		return handle_action_rune(a, 'k')
+		return handle_action_rune(a, shift ? 'K' : 'k')
 	}
 	return false
 }

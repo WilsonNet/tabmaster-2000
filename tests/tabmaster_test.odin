@@ -184,6 +184,61 @@ test_speed_stepping :: proc(t: ^testing.T) {
 }
 
 @(test)
+test_bookmarks_reorder :: proc(t: ^testing.T) {
+	bms := [?]tm.Bookmark{
+		{id = "a", label = "Intro"},
+		{id = "b", label = "Verse"},
+		{id = "c", label = "Chorus"},
+	}
+
+	// Boundary no-op at top
+	idx0, moved0 := tm.bookmarks_reorder(bms[:], 0, -1, nil)
+	testing.expect(t, !moved0, "cannot move first bookmark up")
+	testing.expect_value(t, idx0, 0)
+
+	// Move active bookmark down (0 -> 1)
+	active := 0
+	idx1, moved1 := tm.bookmarks_reorder(bms[:], 0, 1, &active)
+	testing.expect(t, moved1, "expected move 0 -> 1")
+	testing.expect_value(t, idx1, 1)
+	testing.expect_value(t, active, 1)
+	testing.expect_value(t, bms[0].id, "b")
+	testing.expect_value(t, bms[1].id, "a")
+	testing.expect_value(t, bms[2].id, "c")
+
+	// Move neighbor across active bookmark (2 -> 1 while active == 1)
+	idx2, moved2 := tm.bookmarks_reorder(bms[:], 2, -1, &active)
+	testing.expect(t, moved2, "expected move 2 -> 1")
+	testing.expect_value(t, idx2, 1)
+	testing.expect_value(t, active, 2)
+	testing.expect_value(t, bms[1].id, "c")
+	testing.expect_value(t, bms[2].id, "a")
+
+	// Boundary no-op at bottom
+	idx3, moved3 := tm.bookmarks_reorder(bms[:], 2, 1, &active)
+	testing.expect(t, !moved3, "cannot move last bookmark down")
+	testing.expect_value(t, idx3, 2)
+	testing.expect_value(t, active, 2)
+
+	// Preserve active == -1 when no bookmark is looping
+	no_active := -1
+	idx4, moved4 := tm.bookmarks_reorder(bms[:], 1, -1, &no_active)
+	testing.expect(t, moved4, "expected move 1 -> 0")
+	testing.expect_value(t, idx4, 0)
+	testing.expect_value(t, no_active, -1)
+
+	// Verify F1 Help docs include reorder shortcut
+	bm_docs := tm.shortcuts_for_scope(.Bookmarks, context.temp_allocator)
+	has_reorder := false
+	for doc in bm_docs {
+		if doc.keys == "J / K · Shift+Up/Dn" {
+			has_reorder = true
+		}
+	}
+	testing.expect(t, has_reorder, "expected reorder shortcut in Bookmarks help docs")
+}
+
+@(test)
 test_xdg_path_resolution :: proc(t: ^testing.T) {
 	c1 := tm.resolve_xdg_config_dir("/custom/cfg", "/home/alice", context.temp_allocator)
 	testing.expect_value(t, c1, "/custom/cfg/tabmaster-2000")

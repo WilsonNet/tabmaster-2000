@@ -70,6 +70,7 @@ Unrelated `mpv` defaults (subtitles, audio track switching, shaders, screenshots
 | Key | Action |
 |---|---|
 | `j` / `k` (`Down` / `Up`) | Next / previous bookmark |
+| `J` / `K` (`Shift+Down` / `Shift+Up`) | Move selected bookmark down / up |
 | `g` / `G` | First / last bookmark |
 | `Enter` | Jump to bookmark, apply saved speed & start looping |
 | `e` | Edit bookmark label, speed, or rest interval |

@@ -87,6 +87,14 @@ test "1/3 split playback, compact controls, bookmarks under video, breath banner
   expect-no-text "BREATHE · HANDS READY"
   screenshot split_540_active
 
+  # Focus Bookmarks pane, jump to #1, and reorder with J / K
+  type "3"
+  type "g"
+  type "J"
+  expect-text "Moved 'Intro Arpeggio' to #2"
+  type "K"
+  expect-text "Moved 'Intro Arpeggio' to #1"
+
 test "inward library drawer and context-aware F1 help"
   wait 15
   # Press 1 to open inward Library drawer over the video
@@ -119,6 +127,7 @@ test "inward library drawer and context-aware F1 help"
   key f1
   expect-text "CONTEXT: BOOKMARKS"
   expect-text "Edit bookmark label, speed, or rest interval"
+  expect-text "Move selected bookmark down / up"
   expect-text "Fine speed -5% / +5%"
   expect-text "Micro speed -1% / +1%"
   screenshot split_540_help

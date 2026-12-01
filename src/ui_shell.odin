@@ -458,6 +458,21 @@ render_transport_deck :: proc(is_wide, is_narrow: bool) {
 	}
 }
 
+render_bm_reorder_btn :: proc(id_key: string, icon: ui.Icon, enabled: bool) -> bool {
+	ui.push_id(id_key)
+	defer ui.pop_id()
+	cls := enabled \
+		? "cursor-pointer flex size-5 items-center justify-center rounded bg-canvas text-ink-muted ring-1 ring-border hover:text-ink hover:ring-accent/50" \
+		: "flex size-5 items-center justify-center rounded bg-canvas/40 text-ink-dim opacity-35"
+	flags := enabled ? ui.Elem_Flags{.Focusable} : ui.Elem_Flags{.Disabled}
+	btn_clicked := false
+	if ui.div(cls, flags) {
+		ui.icon(icon, "size-3")
+		btn_clicked = ui.clicked()
+	}
+	return btn_clicked
+}
+
 render_bookmarks_panel :: proc(is_wide, is_narrow: bool) {
 	focused := s.pane == .Bookmarks && !s.library_open
 	bms := active_bookmarks()
@@ -497,6 +512,8 @@ render_bookmarks_panel :: proc(is_wide, is_narrow: bool) {
 					ui.text("Mark start with [i], end with [o], then press [b] to save a practice loop.", "text-xs text-ink-muted")
 				}
 			} else {
+				pending_move_idx := -1
+				pending_move_delta := 0
 				for bm, i in bms {
 					ui.key(bm.id)
 					is_sel := i == s.selected_bm_idx
@@ -508,6 +525,7 @@ render_bookmarks_panel :: proc(is_wide, is_narrow: bool) {
 					)
 					idx_cls := ui.cx("shrink-0 font-mono text-[10px] tabular-nums", is_looping ? "text-ink-muted" : "text-ink-dim")
 					if ui.div(ui.cx("cursor-pointer", card_cls), {.Focusable}) {
+						child_clicked := false
 						if ui.div(stacked_card ? "flex w-full items-center gap-2" : "flex min-w-0 flex-1 items-center gap-2") {
 							ui.text(fmt.tprintf("%d", i + 1), idx_cls)
 							ui.text(bm.label, "min-w-0 flex-1 truncate text-xs font-medium text-ink")
@@ -522,14 +540,37 @@ render_bookmarks_panel :: proc(is_wide, is_narrow: bool) {
 								ui.text(fmt.tprintf("%.2fx", spd), "rounded bg-canvas px-1 py-0.5 font-mono text-[10px] tabular-nums text-accent")
 								iv := bm.interval_sec >= 0 ? bm.interval_sec : s.lib.default_loop_interval_sec
 								ui.text(fmt.tprintf("%.0fs", iv), "rounded bg-canvas px-1 py-0.5 font-mono text-[10px] tabular-nums text-ink-muted")
+								if is_sel && len(bms) > 1 {
+									can_up := i > 0
+									can_dn := i + 1 < len(bms)
+									if render_bm_reorder_btn("up", s.ic.chevron_up, can_up) {
+										child_clicked = true
+										if can_up {
+											pending_move_idx = i
+											pending_move_delta = -1
+										}
+									}
+									if render_bm_reorder_btn("dn", s.ic.chevron_down, can_dn) {
+										child_clicked = true
+										if can_dn {
+											pending_move_idx = i
+											pending_move_delta = 1
+										}
+									}
+								}
 							}
 						}
-						if ui.clicked() {
+						if ui.clicked() && !child_clicked {
 							set_library_open(false)
 							s.pane = .Bookmarks
 							activate_bookmark(i)
 						}
 					}
+				}
+				if pending_move_idx >= 0 && pending_move_delta != 0 {
+					set_library_open(false)
+					s.pane = .Bookmarks
+					move_bookmark(pending_move_idx, pending_move_delta)
 				}
 			}
 		}
@@ -679,7 +720,7 @@ render_status_bar :: proc() {
 			} else if s.pane == .Player {
 				hint = "PLAYER · Spc · h/l 5s · H/L 1s · [/] 10% · -/= 5% · _/+ 1% · s save"
 			} else {
-				hint = "BOOKMARKS · j/k · Enter loop · e edit · s spd · x del · T cycle · 1 Lib"
+				hint = "BOOKMARKS · j/k · J/K move · Enter loop · e edit · s spd · x del · T cycle"
 			}
 			ui.text(hint, "min-w-0 flex-1 truncate text-ink-muted")
 		}

@@ -310,6 +310,42 @@ library_find_video_idx :: proc(lib: ^Library, id: string) -> int {
 	return -1
 }
 
+bookmarks_reorder :: proc(
+	bms: []Bookmark,
+	from_idx: int,
+	delta: int,
+	active_idx: ^int = nil,
+) -> (new_idx: int, moved: bool) {
+	n := len(bms)
+	if n < 2 || from_idx < 0 || from_idx >= n || delta == 0 {
+		return clamp(from_idx, 0, max(0, n - 1)), false
+	}
+	to_idx := from_idx + delta
+	if to_idx < 0 || to_idx >= n {
+		return from_idx, false
+	}
+	if to_idx > from_idx {
+		for i := from_idx; i < to_idx; i += 1 {
+			bms[i], bms[i + 1] = bms[i + 1], bms[i]
+		}
+	} else {
+		for i := from_idx; i > to_idx; i -= 1 {
+			bms[i], bms[i - 1] = bms[i - 1], bms[i]
+		}
+	}
+	if active_idx != nil && active_idx^ >= 0 && active_idx^ < n {
+		a := active_idx^
+		if a == from_idx {
+			active_idx^ = to_idx
+		} else if from_idx < to_idx && a > from_idx && a <= to_idx {
+			active_idx^ = a - 1
+		} else if to_idx < from_idx && a >= to_idx && a < from_idx {
+			active_idx^ = a + 1
+		}
+	}
+	return to_idx, true
+}
+
 format_time :: proc(sec: f64, show_tenths := false, allocator := context.temp_allocator) -> string {
 	s := sec
 	if math.is_nan(s) || math.is_inf(s, 0) || s < 0 {
